@@ -13,6 +13,17 @@ interface AuthPageProps {
 export const AuthPage = ({ onLogin }: AuthPageProps) => {
   const [promptText, setPromptText] = useState("");
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [currentSampleIndex, setCurrentSampleIndex] = useState(0);
+
+  // Simple inspiration prompts
+  const inspirationPrompts = [
+    "夕焼けの海辺で踊る少女",
+    "幻想的な森の中の光る蝶々", 
+    "未来都市のネオンサイン",
+    "桜が舞い散る美しい日本庭園",
+    "星空の下で踊る妖精たち",
+    "古代の神殿に差し込む神秘的な光"
+  ];
 
   useEffect(() => {
     // Restore prompt from localStorage
@@ -21,6 +32,19 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
       setPromptText(savedPrompt);
     }
   }, []);
+
+  // Cycle through inspiration prompts
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSampleIndex((prev) => (prev + 1) % inspirationPrompts.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [inspirationPrompts.length]);
+
+  const handleInspirationClick = () => {
+    setPromptText(inspirationPrompts[currentSampleIndex]);
+    localStorage.setItem('artfulai_prompt', inspirationPrompts[currentSampleIndex]);
+  };
 
   const handleInputChange = (value: string) => {
     setPromptText(value);
@@ -76,6 +100,17 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
 
         {/* Textarea form at top */}
         <div className="max-w-2xl mx-auto mb-12">
+          {/* Simple inspiration display */}
+          <div 
+            className="text-center p-2 mb-4 cursor-pointer hover:bg-accent/5 rounded-lg transition-all duration-300"
+            onClick={handleInspirationClick}
+          >
+            <p className="text-xs text-muted-foreground mb-1">インスピレーション（タップして使用）</p>
+            <p className="text-sm text-accent font-medium transition-all duration-500 ease-in-out">
+              {inspirationPrompts[currentSampleIndex]}
+            </p>
+          </div>
+          
           <div className="relative">
             <Textarea
               placeholder="どんな画像を作りたいですか？&#10;&#10;例：&#10;• 夕焼けの海辺で踊る少女&#10;• 幻想的な森の中の光る蝶々&#10;• 未来都市のネオンサイン"

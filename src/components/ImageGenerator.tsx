@@ -154,27 +154,6 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Sample prompt display */}
-        {showInspiration ? (
-          <div 
-            className="text-center p-3 glass-card border-accent/20 rounded-lg cursor-pointer hover:border-accent/40 hover:bg-accent/5 transition-all duration-300 group"
-            onClick={handleSampleClick}
-          >
-            <p className="text-xs text-muted-foreground mb-1">インスピレーション（タップして使用）</p>
-            <p className="text-sm text-accent font-medium transition-all duration-500 ease-in-out group-hover:scale-105">
-              {samplePrompts[currentSampleIndex]}
-            </p>
-          </div>
-        ) : (
-          <div 
-            className="flex items-center justify-center p-2 glass-card border-accent/20 rounded-lg cursor-pointer hover:border-accent/40 hover:bg-accent/5 transition-all duration-300"
-            onClick={() => setShowInspiration(true)}
-          >
-            <ChevronRight className="w-4 h-4 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground ml-1">インスピレーション</span>
-          </div>
-        )}
-
         <div className="space-y-2">
           <Textarea
             placeholder="光るキノコと幻想的な照明がある魔法の森..."
