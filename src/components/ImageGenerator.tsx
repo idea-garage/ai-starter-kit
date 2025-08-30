@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,7 +21,33 @@ interface ImageGeneratorProps {
 export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
   const [prompt, setPrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [currentSampleIndex, setCurrentSampleIndex] = useState(0);
   const { toast } = useToast();
+
+  // Sample prompts in Japanese
+  const samplePrompts = [
+    "光るキノコと幻想的な照明がある魔法の森",
+    "サイバーパンクの未来都市、ネオンライトが輝く夜景",
+    "桜が舞い散る美しい日本庭園、春の午後",
+    "ドラゴンが飛ぶ雲海の上の浮遊島",
+    "星空の下で踊る妖精たち、月明かりの森",
+    "古代の神殿に差し込む神秘的な光",
+    "蒸気朋克風の機械仕掛けの鳥、空を飛ぶ",
+    "深海の神秘的な生物、光るクラゲの群れ",
+    "雪山の頂上に立つ孤独な城、オーロラの夜",
+    "時空を歪める魔法使いの研究室、本が宙に浮く",
+    "巨大な時計塔のある蒸気都市、歯車が回る",
+    "宇宙ステーションから見た地球、星々の輝き"
+  ];
+
+  // Rotate sample prompts every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSampleIndex((prev) => (prev + 1) % samplePrompts.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [samplePrompts.length]);
 
   // Mock image URLs for demo
   const mockImages = [
@@ -77,6 +103,14 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Sample prompt display */}
+        <div className="text-center p-3 glass-card border-accent/20 rounded-lg">
+          <p className="text-xs text-muted-foreground mb-1">インスピレーション</p>
+          <p className="text-sm text-accent font-medium transition-all duration-500 ease-in-out">
+            {samplePrompts[currentSampleIndex]}
+          </p>
+        </div>
+
         <div className="space-y-2">
           <Textarea
             placeholder="光るキノコと幻想的な照明がある魔法の森..."
