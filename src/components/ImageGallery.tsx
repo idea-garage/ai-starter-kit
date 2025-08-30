@@ -26,16 +26,16 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage }: ImageGaller
   const handleDownload = (image: GeneratedImage) => {
     // Mock download functionality
     toast({
-      title: "Download started",
-      description: "Your image is being downloaded",
+      title: "ダウンロードを開始しました",
+      description: "画像をダウンロード中です",
     });
   };
 
   const handleShare = (image: GeneratedImage) => {
     // Mock share functionality
     toast({
-      title: "Link copied!",
-      description: "Share link copied to clipboard",
+      title: "リンクをコピーしました！",
+      description: "共有リンクがクリップボードにコピーされました",
     });
   };
 
@@ -46,9 +46,9 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage }: ImageGaller
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center">
             <Shuffle className="w-8 h-8 text-white" />
           </div>
-          <h3 className="text-xl font-semibold mb-2">No images yet</h3>
+          <h3 className="text-xl font-semibold mb-2">まだ画像がありません</h3>
           <p className="text-muted-foreground">
-            Start creating amazing AI art with your first prompt!
+            最初のプロンプトで素晴らしいAIアートの制作を始めましょう！
           </p>
         </div>
       </div>
@@ -58,9 +58,9 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage }: ImageGaller
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Your Creations</h2>
+        <h2 className="text-2xl font-bold">あなたの作品</h2>
         <Badge variant="secondary" className="glass-card">
-          {images.length} {images.length === 1 ? 'image' : 'images'}
+          {images.length} {images.length === 1 ? '枚' : '枚'}
         </Badge>
       </div>
 

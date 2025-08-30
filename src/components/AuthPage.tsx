@@ -54,7 +54,7 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
           </div>
           <h1 className="text-4xl font-bold gradient-text">ArtfulAI</h1>
           <p className="text-muted-foreground">
-            Create stunning images with the power of AI
+            AIの力で美しい画像を作成しよう
           </p>
         </div>
 
@@ -62,12 +62,12 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
         <Card className="glass-card border-accent/30">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">
-              {isLogin ? "Welcome Back" : "Join ArtfulAI"}
+              {isLogin ? "おかえりなさい" : "ArtfulAIへようこそ"}
             </CardTitle>
             <CardDescription>
               {isLogin 
-                ? "Sign in to continue creating amazing art" 
-                : "Start your creative journey today"
+                ? "ログインして素晴らしいアートの制作を続けましょう" 
+                : "今日からクリエイティブな旅を始めましょう"
               }
             </CardDescription>
           </CardHeader>
@@ -76,7 +76,7 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
               <div className="space-y-2">
                 <Input
                   type="email"
-                  placeholder="Email"
+                  placeholder="メールアドレス"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="glass-card border-accent/30"
@@ -85,14 +85,14 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
               <div className="space-y-2">
                 <Input
                   type="password"
-                  placeholder="Password"
+                  placeholder="パスワード"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="glass-card border-accent/30"
                 />
               </div>
               <Button type="submit" className="w-full" variant="hero" size="lg">
-                {isLogin ? "Sign In" : "Create Account"}
+                {isLogin ? "ログイン" : "アカウント作成"}
               </Button>
             </form>
 
@@ -102,8 +102,8 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
                 className="text-sm text-muted-foreground hover:text-accent transition-smooth"
               >
                 {isLogin 
-                  ? "Don't have an account? Sign up" 
-                  : "Already have an account? Sign in"
+                  ? "アカウントをお持ちでない方はこちら" 
+                  : "既にアカウントをお持ちの方はこちら"
                 }
               </button>
             </div>
@@ -114,15 +114,15 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
         <div className="grid grid-cols-3 gap-4 mt-8">
           <div className="glass-card p-3 text-center">
             <Wand2 className="w-6 h-6 text-accent mx-auto mb-2" />
-            <p className="text-xs text-muted-foreground">Generate</p>
+            <p className="text-xs text-muted-foreground">生成</p>
           </div>
           <div className="glass-card p-3 text-center">
             <Image className="w-6 h-6 text-primary mx-auto mb-2" />
-            <p className="text-xs text-muted-foreground">Remix</p>
+            <p className="text-xs text-muted-foreground">リミックス</p>
           </div>
           <div className="glass-card p-3 text-center">
             <Sparkles className="w-6 h-6 text-accent mx-auto mb-2" />
-            <p className="text-xs text-muted-foreground">Create</p>
+            <p className="text-xs text-muted-foreground">作成</p>
           </div>
         </div>
       </div>

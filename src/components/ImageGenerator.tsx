@@ -35,8 +35,8 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
   const handleGenerate = async () => {
     if (!prompt.trim()) {
       toast({
-        title: "Please enter a prompt",
-        description: "Describe what you'd like to create",
+        title: "プロンプトを入力してください",
+        description: "作成したいものを説明してください",
         variant: "destructive",
       });
       return;
@@ -60,8 +60,8 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
     setPrompt("");
     
     toast({
-      title: "Image generated!",
-      description: "Your creation is ready",
+      title: "画像が生成されました！",
+      description: "あなたの作品が完成しました",
     });
   };
 
@@ -70,16 +70,16 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Wand2 className="w-5 h-5 text-accent" />
-          Generate New Image
+          新しい画像を生成
         </CardTitle>
         <CardDescription>
-          Describe your vision and watch AI bring it to life
+          あなたのビジョンを描き、AIが実現します
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
           <Textarea
-            placeholder="A magical forest with glowing mushrooms and ethereal lighting..."
+            placeholder="光るキノコと幻想的な照明がある魔法の森..."
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             className="glass-card border-accent/30 min-h-[100px] resize-none"
@@ -92,11 +92,11 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
         
         <div className="grid grid-cols-2 gap-2">
           <Input 
-            placeholder="Style (optional)" 
+            placeholder="スタイル（オプション）" 
             className="glass-card border-accent/30" 
           />
           <Input 
-            placeholder="Aspect ratio" 
+            placeholder="アスペクト比" 
             defaultValue="1:1"
             className="glass-card border-accent/30" 
           />
@@ -112,12 +112,12 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
           {isGenerating ? (
             <>
               <Sparkles className="w-4 h-4 animate-spin" />
-              Generating...
+              生成中...
             </>
           ) : (
             <>
               <Wand2 className="w-4 h-4" />
-              Generate Image
+              画像を生成
             </>
           )}
         </Button>

@@ -45,8 +45,8 @@ export const RemixDialog = ({ image, onClose, onRemixComplete }: RemixDialogProp
   const handleRemix = async () => {
     if (!newPrompt.trim()) {
       toast({
-        title: "Please enter a prompt",
-        description: "Describe how you'd like to modify the image",
+        title: "プロンプトを入力してください",
+        description: "画像をどのように変更したいか説明してください",
         variant: "destructive",
       });
       return;
@@ -69,8 +69,8 @@ export const RemixDialog = ({ image, onClose, onRemixComplete }: RemixDialogProp
     setIsRemixing(false);
     
     toast({
-      title: "Remix complete!",
-      description: "Your new creation is ready",
+      title: "リミックスが完了しました！",
+      description: "新しい作品が完成しました",
     });
   };
 
@@ -80,17 +80,17 @@ export const RemixDialog = ({ image, onClose, onRemixComplete }: RemixDialogProp
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Shuffle className="w-5 h-5 text-accent" />
-            Remix Image
+            画像をリミックス
           </DialogTitle>
           <DialogDescription>
-            Modify the original image with new instructions
+            新しい指示でオリジナル画像を変更
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
           {/* Original Image */}
           <div className="space-y-2">
-            <h3 className="text-sm font-medium">Original Image</h3>
+            <h3 className="text-sm font-medium">元の画像</h3>
             <div className="flex gap-4">
               <img
                 src={image.url}
@@ -98,7 +98,7 @@ export const RemixDialog = ({ image, onClose, onRemixComplete }: RemixDialogProp
                 className="w-24 h-24 object-cover rounded-lg border border-accent/30"
               />
               <div className="flex-1 space-y-2">
-                <Badge variant="secondary" className="glass-card">Original Prompt</Badge>
+                <Badge variant="secondary" className="glass-card">元のプロンプト</Badge>
                 <p className="text-sm text-muted-foreground">{image.prompt}</p>
               </div>
             </div>
@@ -106,9 +106,9 @@ export const RemixDialog = ({ image, onClose, onRemixComplete }: RemixDialogProp
 
           {/* New Prompt */}
           <div className="space-y-2">
-            <h3 className="text-sm font-medium">Remix Instructions</h3>
+            <h3 className="text-sm font-medium">リミックスの指示</h3>
             <Textarea
-              placeholder="Describe how you want to modify the image..."
+              placeholder="画像をどのように変更したいか説明してください..."
               value={newPrompt}
               onChange={(e) => setNewPrompt(e.target.value)}
               className="glass-card border-accent/30 min-h-[100px] resize-none"
@@ -122,7 +122,7 @@ export const RemixDialog = ({ image, onClose, onRemixComplete }: RemixDialogProp
           {/* Strength Slider */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-medium">Remix Strength</h3>
+              <h3 className="text-sm font-medium">リミックスの強度</h3>
               <Badge variant="outline" className="glass-card">
                 {Math.round(strength[0] * 100)}%
               </Badge>
@@ -136,8 +136,8 @@ export const RemixDialog = ({ image, onClose, onRemixComplete }: RemixDialogProp
               className="w-full"
             />
             <div className="flex justify-between text-xs text-muted-foreground">
-              <span>Subtle changes</span>
-              <span>Major changes</span>
+              <span>微細な変更</span>
+              <span>大きな変更</span>
             </div>
           </div>
 
@@ -149,7 +149,7 @@ export const RemixDialog = ({ image, onClose, onRemixComplete }: RemixDialogProp
               className="flex-1"
               disabled={isRemixing}
             >
-              Cancel
+              キャンセル
             </Button>
             <Button
               onClick={handleRemix}
@@ -160,12 +160,12 @@ export const RemixDialog = ({ image, onClose, onRemixComplete }: RemixDialogProp
               {isRemixing ? (
                 <>
                   <Sparkles className="w-4 h-4 animate-spin" />
-                  Remixing...
+                  リミックス中...
                 </>
               ) : (
                 <>
                   <Shuffle className="w-4 h-4" />
-                  Create Remix
+                  リミックスを作成
                 </>
               )}
             </Button>

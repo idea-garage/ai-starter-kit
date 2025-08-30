@@ -57,7 +57,7 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
             <div className="flex items-center gap-4">
               <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground">
                 <span>{images.length}</span>
-                <span>creations</span>
+                <span>作品</span>
               </div>
               <Button variant="ghost" size="icon" onClick={onLogout}>
                 <LogOut className="w-4 h-4" />
@@ -73,20 +73,20 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
           <TabsList className="glass-card p-1 grid w-full max-w-md mx-auto grid-cols-2">
             <TabsTrigger value="generate" className="flex items-center gap-2">
               <Wand2 className="w-4 h-4" />
-              Generate
+              生成
             </TabsTrigger>
             <TabsTrigger value="gallery" className="flex items-center gap-2">
               <Image className="w-4 h-4" />
-              Gallery
+              ギャラリー
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="generate" className="space-y-8">
             <div className="max-w-2xl mx-auto">
               <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold mb-2">Create Something Amazing</h2>
+                <h2 className="text-3xl font-bold mb-2">素晴らしい作品を作りましょう</h2>
                 <p className="text-muted-foreground">
-                  Transform your ideas into stunning visual art with AI
+                  アイデアをAIで美しいビジュアルアートに変換
                 </p>
               </div>
               <ImageGenerator onImageGenerated={handleImageGenerated} />
