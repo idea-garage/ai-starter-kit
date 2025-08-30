@@ -5,7 +5,7 @@ import { ImageGenerator } from "./ImageGenerator";
 import { ImageGallery } from "./ImageGallery";
 import { PublicGallery } from "./PublicGallery";
 import { RemixDialog } from "./RemixDialog";
-import { Sparkles, LogOut, Image, Wand2, Shuffle, Users } from "lucide-react";
+import { Banana, LogOut, Image, Wand2, Shuffle, Users } from "lucide-react";
 
 interface GeneratedImage {
   id: string;
@@ -63,8 +63,8 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-gradient-to-r from-primary to-accent">
-                <Sparkles className="w-6 h-6 text-white" />
+              <div className="p-2 rounded-lg bg-gradient-to-r from-yellow-400 to-yellow-500">
+                <Banana className="w-6 h-6 text-white" />
               </div>
               <h1 className="text-2xl font-bold gradient-text">ArtfulAI</h1>
             </div>

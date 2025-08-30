@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Sparkles } from "lucide-react";
+import { Banana } from "lucide-react";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -32,8 +32,8 @@ export const LoginModal = ({ isOpen, onClose, onLogin, initialPrompt }: LoginMod
       <DialogContent className="glass-card border-accent/30">
         <DialogHeader className="text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <div className="p-2 rounded-lg bg-gradient-to-r from-primary to-accent">
-              <Sparkles className="w-6 h-6 text-white" />
+            <div className="p-2 rounded-lg bg-gradient-to-r from-yellow-400 to-yellow-500">
+              <Banana className="w-6 h-6 text-white" />
             </div>
           </div>
           <DialogTitle className="text-2xl">

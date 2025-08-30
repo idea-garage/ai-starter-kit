@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles, Wand2, Image, Send } from "lucide-react";
+import { Banana, Wand2, Image, Send } from "lucide-react";
 import { PublicPreviewGallery } from "./PublicPreviewGallery";
 import { LoginModal } from "./LoginModal";
 import heroImage from "@/assets/hero-bg.jpg";
@@ -51,21 +51,21 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
       
       {/* Floating elements */}
       <div className="absolute top-20 left-20 opacity-30">
-        <Sparkles className="w-8 h-8 text-accent animate-pulse" />
+        <Banana className="w-8 h-8 text-yellow-400 animate-pulse" />
       </div>
       <div className="absolute top-40 right-32 opacity-30">
         <Wand2 className="w-6 h-6 text-primary animate-bounce" />
       </div>
       <div className="absolute bottom-32 left-16 opacity-30">
-        <Image className="w-10 h-10 text-accent animate-pulse" />
+        <Image className="w-10 h-10 text-yellow-400 animate-pulse" />
       </div>
 
       <div className="container mx-auto px-6 py-8 relative z-10">
         {/* Header */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <div className="p-2 rounded-lg bg-gradient-to-r from-primary to-accent">
-              <Sparkles className="w-8 h-8 text-white" />
+            <div className="p-2 rounded-lg bg-gradient-to-r from-yellow-400 to-yellow-500">
+              <Banana className="w-8 h-8 text-white" />
             </div>
           </div>
           <h1 className="text-4xl font-bold gradient-text">ArtfulAI</h1>
