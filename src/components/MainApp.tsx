@@ -60,50 +60,49 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
 
   return (
     <div className="min-h-screen">
-      {/* Header */}
-      <header className="glass-card border-b border-accent/30 sticky top-0 z-40">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-gradient-to-r from-yellow-400 to-yellow-500">
-                <Banana className="w-6 h-6 text-white" />
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="min-h-screen">
+        {/* Header */}
+        <header className="glass-card border-b border-accent/30 sticky top-0 z-40">
+          <div className="container mx-auto px-6 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-gradient-to-r from-yellow-400 to-yellow-500">
+                  <Banana className="w-6 h-6 text-white" />
+                </div>
+                <h1 className="text-2xl font-bold gradient-text">ArtfulAI</h1>
               </div>
-              <h1 className="text-2xl font-bold gradient-text">ArtfulAI</h1>
-            </div>
-            
-            {/* Navigation Tabs */}
-            <TabsList className="glass-card p-1 grid grid-cols-3 w-80">
-              <TabsTrigger value="generate" className="flex items-center gap-2">
-                <Wand2 className="w-4 h-4" />
-                生成
-              </TabsTrigger>
-              <TabsTrigger value="gallery" className="flex items-center gap-2">
-                <Image className="w-4 h-4" />
-                ギャラリー
-              </TabsTrigger>
-              <TabsTrigger value="public" className="flex items-center gap-2">
-                <Users className="w-4 h-4" />
-                公開作品
-              </TabsTrigger>
-            </TabsList>
-            
-            <div className="flex items-center gap-4">
-              <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground">
-                <span>{images.length}</span>
-                <span>作品</span>
+              
+              {/* Navigation Tabs */}
+              <TabsList className="glass-card p-1 grid grid-cols-3 w-80">
+                <TabsTrigger value="generate" className="flex items-center gap-2">
+                  <Wand2 className="w-4 h-4" />
+                  生成
+                </TabsTrigger>
+                <TabsTrigger value="gallery" className="flex items-center gap-2">
+                  <Image className="w-4 h-4" />
+                  ギャラリー
+                </TabsTrigger>
+                <TabsTrigger value="public" className="flex items-center gap-2">
+                  <Users className="w-4 h-4" />
+                  公開作品
+                </TabsTrigger>
+              </TabsList>
+              
+              <div className="flex items-center gap-4">
+                <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground">
+                  <span>{images.length}</span>
+                  <span>作品</span>
+                </div>
+                <Button variant="ghost" size="icon" onClick={onLogout}>
+                  <LogOut className="w-4 h-4" />
+                </Button>
               </div>
-              <Button variant="ghost" size="icon" onClick={onLogout}>
-                <LogOut className="w-4 h-4" />
-              </Button>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-6 py-8">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-
+        {/* Main Content */}
+        <main className="container mx-auto px-6 py-8">
           <TabsContent value="generate" className="space-y-8">
             <div className="max-w-2xl mx-auto">
               <div className="text-center mb-8">
@@ -128,8 +127,8 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
           <TabsContent value="public">
             <PublicGallery onRemixImage={handleRemixImage} />
           </TabsContent>
-        </Tabs>
-      </main>
+        </main>
+      </Tabs>
 
       {/* Remix Dialog */}
       {remixImage && (
