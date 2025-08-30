@@ -13,8 +13,8 @@ interface LoginModalProps {
 
 export const LoginModal = ({ isOpen, onClose, onLogin, initialPrompt }: LoginModalProps) => {
   const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("demo@artfulai.com");
+  const [password, setPassword] = useState("SecureArt2024!@#");
 
   useEffect(() => {
     if (initialPrompt && isOpen) {
