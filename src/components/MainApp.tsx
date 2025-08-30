@@ -71,6 +71,22 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
               <h1 className="text-2xl font-bold gradient-text">ArtfulAI</h1>
             </div>
             
+            {/* Navigation Tabs */}
+            <TabsList className="glass-card p-1 grid grid-cols-3 w-80">
+              <TabsTrigger value="generate" className="flex items-center gap-2">
+                <Wand2 className="w-4 h-4" />
+                生成
+              </TabsTrigger>
+              <TabsTrigger value="gallery" className="flex items-center gap-2">
+                <Image className="w-4 h-4" />
+                ギャラリー
+              </TabsTrigger>
+              <TabsTrigger value="public" className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                公開作品
+              </TabsTrigger>
+            </TabsList>
+            
             <div className="flex items-center gap-4">
               <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground">
                 <span>{images.length}</span>
@@ -87,20 +103,6 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
       {/* Main Content */}
       <main className="container mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <TabsList className="glass-card p-1 grid w-full max-w-lg mx-auto grid-cols-3">
-            <TabsTrigger value="generate" className="flex items-center gap-2">
-              <Wand2 className="w-4 h-4" />
-              生成
-            </TabsTrigger>
-            <TabsTrigger value="gallery" className="flex items-center gap-2">
-              <Image className="w-4 h-4" />
-              ギャラリー
-            </TabsTrigger>
-            <TabsTrigger value="public" className="flex items-center gap-2">
-              <Users className="w-4 h-4" />
-              公開作品
-            </TabsTrigger>
-          </TabsList>
 
           <TabsContent value="generate" className="space-y-8">
             <div className="max-w-2xl mx-auto">
