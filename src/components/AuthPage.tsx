@@ -81,10 +81,8 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
               placeholder="どんな画像を作りたいですか？&#10;&#10;例：&#10;• 夕焼けの海辺で踊る少女&#10;• 幻想的な森の中の光る蝶々&#10;• 未来都市のネオンサイン"
               value={promptText}
               onChange={(e) => handleInputChange(e.target.value)}
-              onClick={handleInputClick}
-              className="glass-card border-accent/30 text-lg py-4 pr-16 cursor-pointer resize-none min-h-[120px]"
+              className="glass-card border-accent/30 text-lg py-4 pr-16 resize-none min-h-[120px]"
               rows={5}
-              readOnly
             />
             <Button 
               size="lg"
