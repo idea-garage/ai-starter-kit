@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Download, Share2, MoreHorizontal, Shuffle, Globe, Lock, Users } from "lucide-react";
+import { Heart, Download, Share2, MoreHorizontal, Shuffle, Globe, Lock, Users, Filter } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface GeneratedImage {
@@ -24,7 +24,10 @@ interface ImageGalleryProps {
 export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisibility }: ImageGalleryProps) => {
   const [showVisibilityMenu, setShowVisibilityMenu] = useState<string | null>(null);
   const [hoveredImage, setHoveredImage] = useState<string | null>(null);
+  const [showLikedOnly, setShowLikedOnly] = useState(false);
   const { toast } = useToast();
+
+  const filteredImages = showLikedOnly ? images.filter(img => img.isLiked) : images;
 
   const handleDownload = (image: GeneratedImage) => {
     // Mock download functionality
@@ -82,13 +85,37 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold">あなたの作品</h2>
-        <Badge variant="secondary" className="glass-card">
-          {images.length} 枚
-        </Badge>
+        <div className="flex items-center gap-3">
+          <Button
+            variant={showLikedOnly ? "default" : "outline"}
+            size="sm"
+            onClick={() => setShowLikedOnly(!showLikedOnly)}
+            className="glass-card"
+          >
+            <Filter className="w-4 h-4 mr-2" />
+            {showLikedOnly ? "全て表示" : "お気に入りのみ"}
+          </Button>
+          <Badge variant="secondary" className="glass-card">
+            {showLikedOnly ? `${filteredImages.length} / ` : ""}{images.length} 枚
+          </Badge>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {images.map((image) => (
+      {filteredImages.length === 0 && showLikedOnly ? (
+        <div className="text-center py-12">
+          <div className="glass-card p-8 max-w-md mx-auto">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-red-400 to-pink-500 flex items-center justify-center">
+              <Heart className="w-8 h-8 text-white" />
+            </div>
+            <h3 className="text-xl font-semibold mb-2">お気に入りの画像がありません</h3>
+            <p className="text-muted-foreground">
+              画像にハートマークを付けてお気に入りに追加しましょう！
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredImages.map((image) => (
           <Card 
             key={image.id} 
             className="glass-card border-accent/30 group overflow-hidden"
@@ -241,7 +268,8 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
             </CardContent>
           </Card>
         ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 };
