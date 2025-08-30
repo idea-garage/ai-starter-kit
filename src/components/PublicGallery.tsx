@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, Download, Share2, Shuffle, Crown, Sparkles, TrendingUp, Users } from "lucide-react";
+import { Heart, Download, Share2, Shuffle, Crown, Sparkles, TrendingUp, Users, Filter, Maximize } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface PublicImage {
@@ -35,6 +35,8 @@ interface PublicGalleryProps {
 
 export const PublicGallery = ({ onRemixImage }: PublicGalleryProps) => {
   const [hoveredImage, setHoveredImage] = useState<string | null>(null);
+  const [showLikedOnly, setShowLikedOnly] = useState(false);
+  const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   const [images, setImages] = useState<PublicImage[]>([
     // Featured Images
     {
@@ -203,6 +205,7 @@ export const PublicGallery = ({ onRemixImage }: PublicGalleryProps) => {
 
   const featuredImages = images.filter(img => img.featured);
   const regularImages = images.filter(img => !img.featured);
+  const filteredImages = showLikedOnly ? images.filter(img => img.isLiked) : images;
 
   return (
     <div className="space-y-8">
@@ -306,6 +309,14 @@ export const PublicGallery = ({ onRemixImage }: PublicGalleryProps) => {
                         >
                           <Shuffle className="w-4 h-4 text-white" />
                         </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
+                          onClick={() => setFullscreenImage(image.url)}
+                        >
+                          <Maximize className="w-4 h-4 text-white" />
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -339,12 +350,23 @@ export const PublicGallery = ({ onRemixImage }: PublicGalleryProps) => {
 
       {/* Regular Gallery */}
       <div className="space-y-4">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-accent" />
-          <h3 className="text-xl font-bold">すべての作品</h3>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="w-5 h-5 text-accent" />
+            <h3 className="text-xl font-bold">すべての作品</h3>
+          </div>
+          <Button
+            variant={showLikedOnly ? "default" : "outline"}
+            size="sm"
+            onClick={() => setShowLikedOnly(!showLikedOnly)}
+            className="glass-card"
+          >
+            <Filter className="w-4 h-4 mr-2" />
+            {showLikedOnly ? "全て表示" : "お気に入りのみ"}
+          </Button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {regularImages.map((image) => (
+          {(showLikedOnly ? filteredImages.filter(img => !img.featured) : regularImages).map((image) => (
             <Card 
               key={image.id}
               className="glass-card border-accent/30 group overflow-hidden"
@@ -392,14 +414,22 @@ export const PublicGallery = ({ onRemixImage }: PublicGalleryProps) => {
                       >
                         <Share2 className="w-4 h-4 text-white" />
                       </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
-                        onClick={() => handleRemix(image)}
-                      >
-                        <Shuffle className="w-4 h-4 text-white" />
-                      </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
+                          onClick={() => handleRemix(image)}
+                        >
+                          <Shuffle className="w-4 h-4 text-white" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
+                          onClick={() => setFullscreenImage(image.url)}
+                        >
+                          <Maximize className="w-4 h-4 text-white" />
+                        </Button>
                     </div>
                   </div>
                 </div>
@@ -429,6 +459,29 @@ export const PublicGallery = ({ onRemixImage }: PublicGalleryProps) => {
           ))}
         </div>
       </div>
+
+      {/* Fullscreen Modal */}
+      {fullscreenImage && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setFullscreenImage(null)}
+        >
+          <img
+            src={fullscreenImage}
+            alt="Fullscreen view"
+            className="max-w-full max-h-full object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-4 right-4 text-white hover:bg-white/10"
+            onClick={() => setFullscreenImage(null)}
+          >
+            ×
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Download, Share2, MoreHorizontal, Shuffle, Globe, Lock, Users, Filter } from "lucide-react";
+import { Heart, Download, Share2, MoreHorizontal, Shuffle, Globe, Lock, Users, Filter, Maximize } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface GeneratedImage {
@@ -25,6 +25,7 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
   const [showVisibilityMenu, setShowVisibilityMenu] = useState<string | null>(null);
   const [hoveredImage, setHoveredImage] = useState<string | null>(null);
   const [showLikedOnly, setShowLikedOnly] = useState(false);
+  const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   const { toast } = useToast();
 
   const filteredImages = showLikedOnly ? images.filter(img => img.isLiked) : images;
@@ -198,6 +199,13 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
                     >
                       <Shuffle className="w-4 h-4 text-white" />
                     </Button>
+                    <Button
+                      size="icon"
+                      variant="glass"
+                      onClick={() => setFullscreenImage(image.url)}
+                    >
+                      <Maximize className="w-4 h-4 text-white" />
+                    </Button>
                     {onToggleVisibility && (
                       <Button
                         size="icon"
@@ -268,6 +276,29 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
             </CardContent>
           </Card>
         ))}
+        </div>
+      )}
+
+      {/* Fullscreen Modal */}
+      {fullscreenImage && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setFullscreenImage(null)}
+        >
+          <img
+            src={fullscreenImage}
+            alt="Fullscreen view"
+            className="max-w-full max-h-full object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-4 right-4 text-white hover:bg-white/10"
+            onClick={() => setFullscreenImage(null)}
+          >
+            ×
+          </Button>
         </div>
       )}
     </div>
