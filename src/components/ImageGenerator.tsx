@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Wand2, Download, Heart, Share2, Sparkles, ImagePlus, Settings2, ChevronDown } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -24,7 +25,17 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
   const [currentSampleIndex, setCurrentSampleIndex] = useState(0);
   const [showStyles, setShowStyles] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
+  const [selectedStyle, setSelectedStyle] = useState<string>("");
+  const [selectedAspectRatio, setSelectedAspectRatio] = useState<string>("1:1");
+  const [selectedQuality, setSelectedQuality] = useState<string>("");
+  const [selectedMood, setSelectedMood] = useState<string>("");
   const { toast } = useToast();
+
+  // Style options
+  const styleOptions = ["アニメ風", "リアル", "油絵", "水彩画", "ピクセルアート", "3Dレンダー", "スケッチ"];
+  const aspectRatioOptions = ["1:1", "16:9", "9:16", "4:3", "3:4", "21:9"];
+  const qualityOptions = ["高品質", "超高品質", "詳細", "シャープ", "美麗"];
+  const moodOptions = ["幻想的", "ダーク", "明るい", "神秘的", "カラフル", "モノクロ", "温かい"];
 
   // Sample prompts in Japanese
   const samplePrompts = [
@@ -64,6 +75,14 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
         description: "この画像を基にリミックスが可能です",
       });
     }
+  };
+
+  const toggleSelection = (
+    current: string, 
+    value: string, 
+    setter: (value: string) => void
+  ) => {
+    setter(current === value ? "" : value);
   };
 
   // Mock image URLs for demo
@@ -195,32 +214,94 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
 
         {/* Collapsible styles area */}
         {showStyles && (
-          <div className="space-y-3 p-4 glass-card border-accent/20 rounded-lg animate-in slide-in-from-top-2 duration-200">
-            <div className="grid grid-cols-2 gap-2">
-              <Input 
-                placeholder="スタイル（例：アニメ風）" 
-                className="glass-card border-accent/30" 
-              />
-              <Input 
-                placeholder="アスペクト比" 
-                defaultValue="1:1"
-                className="glass-card border-accent/30" 
-              />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-2">
-              <Input 
-                placeholder="品質（例：高品質）" 
-                className="glass-card border-accent/30" 
-              />
-              <Input 
-                placeholder="ムード（例：幻想的）" 
-                className="glass-card border-accent/30" 
-              />
-            </div>
-            
+          <div className="space-y-4 p-4 glass-card border-accent/20 rounded-lg animate-in slide-in-from-top-2 duration-200">
+            {/* Style Selection */}
             <div className="space-y-2">
-              <label className="text-xs text-muted-foreground">除外したい要素</label>
+              <label className="text-xs font-medium text-muted-foreground">スタイル</label>
+              <div className="flex flex-wrap gap-2">
+                {styleOptions.map((style) => (
+                  <Badge
+                    key={style}
+                    variant={selectedStyle === style ? "default" : "secondary"}
+                    className={`cursor-pointer transition-all hover:scale-105 ${
+                      selectedStyle === style 
+                        ? "bg-accent text-accent-foreground glow-effect" 
+                        : "glass-card hover:border-accent/50"
+                    }`}
+                    onClick={() => toggleSelection(selectedStyle, style, setSelectedStyle)}
+                  >
+                    {style}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            {/* Aspect Ratio Selection */}
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-muted-foreground">アスペクト比</label>
+              <div className="flex flex-wrap gap-2">
+                {aspectRatioOptions.map((ratio) => (
+                  <Badge
+                    key={ratio}
+                    variant={selectedAspectRatio === ratio ? "default" : "secondary"}
+                    className={`cursor-pointer transition-all hover:scale-105 ${
+                      selectedAspectRatio === ratio 
+                        ? "bg-accent text-accent-foreground glow-effect" 
+                        : "glass-card hover:border-accent/50"
+                    }`}
+                    onClick={() => toggleSelection(selectedAspectRatio, ratio, setSelectedAspectRatio)}
+                  >
+                    {ratio}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+            
+            {/* Quality Selection */}
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-muted-foreground">品質</label>
+              <div className="flex flex-wrap gap-2">
+                {qualityOptions.map((quality) => (
+                  <Badge
+                    key={quality}
+                    variant={selectedQuality === quality ? "default" : "secondary"}
+                    className={`cursor-pointer transition-all hover:scale-105 ${
+                      selectedQuality === quality 
+                        ? "bg-accent text-accent-foreground glow-effect" 
+                        : "glass-card hover:border-accent/50"
+                    }`}
+                    onClick={() => toggleSelection(selectedQuality, quality, setSelectedQuality)}
+                  >
+                    {quality}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+            
+            {/* Mood Selection */}
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-muted-foreground">ムード</label>
+              <div className="flex flex-wrap gap-2">
+                {moodOptions.map((mood) => (
+                  <Badge
+                    key={mood}
+                    variant={selectedMood === mood ? "default" : "secondary"}
+                    className={`cursor-pointer transition-all hover:scale-105 ${
+                      selectedMood === mood 
+                        ? "bg-accent text-accent-foreground glow-effect" 
+                        : "glass-card hover:border-accent/50"
+                    }`}
+                    onClick={() => toggleSelection(selectedMood, mood, setSelectedMood)}
+                  >
+                    {mood}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+            
+            {/* Negative prompt input */}
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-muted-foreground">除外したい要素</label>
               <Input 
                 placeholder="例：ぼやけ、低品質、暗い..." 
                 className="glass-card border-accent/30" 
