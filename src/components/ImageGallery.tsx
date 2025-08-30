@@ -279,26 +279,36 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
         </div>
       )}
 
-      {/* Fullscreen Modal */}
+      {/* Fullscreen Modal with Hero Animation */}
       {fullscreenImage && (
         <div 
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 animate-fade-in backdrop-blur-sm"
           onClick={() => setFullscreenImage(null)}
         >
-          <img
-            src={fullscreenImage}
-            alt="Fullscreen view"
-            className="max-w-full max-h-full object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
+          <div className="relative max-w-full max-h-full animate-scale-in">
+            <img
+              src={fullscreenImage}
+              alt="Fullscreen view"
+              className="max-w-full max-h-full object-contain rounded-lg shadow-2xl glow-effect transition-smooth hover:scale-105"
+              onClick={(e) => e.stopPropagation()}
+            />
+            {/* Animated border effect */}
+            <div className="absolute inset-0 rounded-lg border-2 border-transparent bg-gradient-to-r from-primary/50 via-accent/50 to-primary/50 animate-pulse opacity-30 pointer-events-none"></div>
+          </div>
           <Button
             variant="ghost"
             size="icon"
-            className="absolute top-4 right-4 text-white hover:bg-white/10"
+            className="absolute top-6 right-6 text-white/80 hover:text-white hover:bg-white/10 transition-smooth backdrop-blur-sm border border-white/20 rounded-full w-12 h-12"
             onClick={() => setFullscreenImage(null)}
           >
-            ×
+            <span className="text-xl">×</span>
           </Button>
+          {/* Animated background particles */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-primary/30 rounded-full animate-pulse"></div>
+            <div className="absolute top-3/4 right-1/4 w-1 h-1 bg-accent/40 rounded-full animate-bounce"></div>
+            <div className="absolute bottom-1/4 left-1/3 w-1.5 h-1.5 bg-primary/20 rounded-full animate-pulse"></div>
+          </div>
         </div>
       )}
     </div>
