@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Download, Share2, MoreHorizontal, Shuffle } from "lucide-react";
+import { Heart, Download, Share2, MoreHorizontal, Shuffle, Globe, Lock } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 
 interface GeneratedImage {
@@ -11,15 +11,17 @@ interface GeneratedImage {
   prompt: string;
   timestamp: Date;
   isLiked: boolean;
+  isPublic?: boolean;
 }
 
 interface ImageGalleryProps {
   images: GeneratedImage[];
   onToggleLike: (id: string) => void;
   onRemixImage: (image: GeneratedImage) => void;
+  onTogglePublic?: (id: string) => void;
 }
 
-export const ImageGallery = ({ images, onToggleLike, onRemixImage }: ImageGalleryProps) => {
+export const ImageGallery = ({ images, onToggleLike, onRemixImage, onTogglePublic }: ImageGalleryProps) => {
   const [hoveredImage, setHoveredImage] = useState<string | null>(null);
   const { toast } = useToast();
 
@@ -37,6 +39,18 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage }: ImageGaller
       title: "リンクをコピーしました！",
       description: "共有リンクがクリップボードにコピーされました",
     });
+  };
+
+  const handleTogglePublic = (image: GeneratedImage) => {
+    if (onTogglePublic) {
+      onTogglePublic(image.id);
+      toast({
+        title: image.isPublic ? "プライベートに変更しました" : "公開しました",
+        description: image.isPublic 
+          ? "この作品は非公開になりました" 
+          : "この作品がコミュニティギャラリーに公開されました",
+      });
+    }
   };
 
   if (images.length === 0) {
@@ -79,6 +93,30 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage }: ImageGaller
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
               
+              {/* Public/Private indicator */}
+              <div className="absolute top-2 right-2">
+                <Badge 
+                  variant={image.isPublic ? "default" : "secondary"}
+                  className={`${
+                    image.isPublic 
+                      ? "bg-green-500/90 text-white border-green-400" 
+                      : "glass-card border-muted"
+                  }`}
+                >
+                  {image.isPublic ? (
+                    <>
+                      <Globe className="w-3 h-3 mr-1" />
+                      公開
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="w-3 h-3 mr-1" />
+                      非公開
+                    </>
+                  )}
+                </Badge>
+              </div>
+              
               {/* Overlay on hover */}
               <div className={`absolute inset-0 bg-black/60 transition-opacity duration-300 ${
                 hoveredImage === image.id ? 'opacity-100' : 'opacity-0'
@@ -117,6 +155,19 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage }: ImageGaller
                     >
                       <Shuffle className="w-4 h-4 text-white" />
                     </Button>
+                    {onTogglePublic && (
+                      <Button
+                        size="icon"
+                        variant="glass"
+                        onClick={() => handleTogglePublic(image)}
+                      >
+                        {image.isPublic ? (
+                          <Lock className="w-4 h-4 text-white" />
+                        ) : (
+                          <Globe className="w-4 h-4 text-white" />
+                        )}
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

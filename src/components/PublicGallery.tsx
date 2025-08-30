@@ -1,0 +1,350 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Heart, Download, Share2, Shuffle, Crown, Sparkles, TrendingUp, Users } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+interface PublicImage {
+  id: string;
+  url: string;
+  prompt: string;
+  timestamp: Date;
+  likes: number;
+  isLiked: boolean;
+  author: {
+    name: string;
+    avatar?: string;
+  };
+  featured?: boolean;
+}
+
+export const PublicGallery = () => {
+  const [hoveredImage, setHoveredImage] = useState<string | null>(null);
+  const [images, setImages] = useState<PublicImage[]>([
+    // Mock data for public gallery
+    {
+      id: "1",
+      url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=800&fit=crop",
+      prompt: "光るキノコと幻想的な照明がある魔法の森",
+      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
+      likes: 47,
+      isLiked: false,
+      author: { name: "桜井美咲", avatar: "🌸" },
+      featured: true,
+    },
+    {
+      id: "2", 
+      url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=800&fit=crop",
+      prompt: "サイバーパンクの未来都市、ネオンライトが輝く夜景",
+      timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
+      likes: 32,
+      isLiked: true,
+      author: { name: "田中雄太", avatar: "🚀" },
+    },
+    {
+      id: "3",
+      url: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=800&h=800&fit=crop",
+      prompt: "古代の神殿に差し込む神秘的な光",
+      timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000),
+      likes: 28,
+      isLiked: false,
+      author: { name: "山田花子", avatar: "⛩️" },
+    },
+    {
+      id: "4",
+      url: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=800&fit=crop",
+      prompt: "星空の下で踊る妖精たち、月明かりの森",
+      timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000),
+      likes: 63,
+      isLiked: false,
+      author: { name: "佐藤光", avatar: "✨" },
+      featured: true,
+    },
+    {
+      id: "5",
+      url: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=800&h=800&fit=crop",
+      prompt: "深海の神秘的な生物、光るクラゲの群れ",
+      timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000),
+      likes: 19,
+      isLiked: false,
+      author: { name: "海野太郎", avatar: "🌊" },
+    },
+    {
+      id: "6",
+      url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=800&fit=crop",
+      prompt: "雪山の頂上に立つ孤独な城、オーロラの夜",
+      timestamp: new Date(Date.now() - 16 * 60 * 60 * 1000),
+      likes: 41,
+      isLiked: true,
+      author: { name: "北山雪恵", avatar: "❄️" },
+    },
+  ]);
+
+  const { toast } = useToast();
+
+  const handleToggleLike = (id: string) => {
+    setImages(prev => prev.map(img => 
+      img.id === id 
+        ? { 
+            ...img, 
+            isLiked: !img.isLiked,
+            likes: img.isLiked ? img.likes - 1 : img.likes + 1
+          } 
+        : img
+    ));
+  };
+
+  const handleDownload = (image: PublicImage) => {
+    toast({
+      title: "ダウンロードを開始しました",
+      description: `${image.author.name}さんの作品をダウンロード中`,
+    });
+  };
+
+  const handleShare = (image: PublicImage) => {
+    toast({
+      title: "リンクをコピーしました！",
+      description: "作品の共有リンクがクリップボードにコピーされました",
+    });
+  };
+
+  const handleRemix = (image: PublicImage) => {
+    toast({
+      title: "リミックスを開始",
+      description: "この作品を基にした新しい作品を作成します",
+    });
+  };
+
+  const featuredImages = images.filter(img => img.featured);
+  const regularImages = images.filter(img => !img.featured);
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="text-center space-y-4">
+        <div className="flex items-center justify-center gap-2 mb-4">
+          <div className="p-2 rounded-lg bg-gradient-to-r from-primary to-accent">
+            <Users className="w-6 h-6 text-white" />
+          </div>
+        </div>
+        <h2 className="text-3xl font-bold">コミュニティギャラリー</h2>
+        <p className="text-muted-foreground max-w-2xl mx-auto">
+          世界中のクリエイターが生み出した素晴らしいAIアート作品をご覧ください
+        </p>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-3 gap-4 max-w-md mx-auto">
+        <div className="glass-card p-4 text-center">
+          <div className="text-2xl font-bold text-accent">{images.length}</div>
+          <div className="text-xs text-muted-foreground">公開作品</div>
+        </div>
+        <div className="glass-card p-4 text-center">
+          <div className="text-2xl font-bold text-accent">{images.reduce((sum, img) => sum + img.likes, 0)}</div>
+          <div className="text-xs text-muted-foreground">総いいね数</div>
+        </div>
+        <div className="glass-card p-4 text-center">
+          <div className="text-2xl font-bold text-accent">6</div>
+          <div className="text-xs text-muted-foreground">アクティブユーザー</div>
+        </div>
+      </div>
+
+      {/* Featured Section */}
+      {featuredImages.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Crown className="w-5 h-5 text-yellow-500" />
+            <h3 className="text-xl font-bold">注目の作品</h3>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {featuredImages.map((image) => (
+              <Card 
+                key={image.id}
+                className="glass-card border-yellow-500/30 group overflow-hidden"
+                onMouseEnter={() => setHoveredImage(image.id)}
+                onMouseLeave={() => setHoveredImage(null)}
+              >
+                <div className="relative aspect-square overflow-hidden">
+                  <img
+                    src={image.url}
+                    alt={image.prompt}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  
+                  <div className="absolute top-2 left-2">
+                    <Badge className="bg-yellow-500/90 text-yellow-900 border-yellow-400">
+                      <Crown className="w-3 h-3 mr-1" />
+                      注目
+                    </Badge>
+                  </div>
+
+                  {/* Overlay on hover */}
+                  <div className={`absolute inset-0 bg-black/60 transition-opacity duration-300 ${
+                    hoveredImage === image.id ? 'opacity-100' : 'opacity-0'
+                  }`}>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="flex gap-2">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
+                          onClick={() => handleToggleLike(image.id)}
+                        >
+                          <Heart 
+                            className={`w-4 h-4 ${
+                              image.isLiked ? 'fill-red-500 text-red-500' : 'text-white'
+                            }`} 
+                          />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
+                          onClick={() => handleDownload(image)}
+                        >
+                          <Download className="w-4 h-4 text-white" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
+                          onClick={() => handleShare(image)}
+                        >
+                          <Share2 className="w-4 h-4 text-white" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
+                          onClick={() => handleRemix(image)}
+                        >
+                          <Shuffle className="w-4 h-4 text-white" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <CardContent className="p-4">
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                    {image.prompt}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Avatar className="w-6 h-6">
+                        <AvatarFallback className="text-xs">{image.author.avatar}</AvatarFallback>
+                      </Avatar>
+                      <span className="text-xs font-medium">{image.author.name}</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Heart className={`w-3 h-3 ${image.isLiked ? 'fill-red-500 text-red-500' : ''}`} />
+                        <span>{image.likes}</span>
+                      </div>
+                      <span>{image.timestamp.toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Regular Gallery */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2">
+          <TrendingUp className="w-5 h-5 text-accent" />
+          <h3 className="text-xl font-bold">すべての作品</h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {regularImages.map((image) => (
+            <Card 
+              key={image.id}
+              className="glass-card border-accent/30 group overflow-hidden"
+              onMouseEnter={() => setHoveredImage(image.id)}
+              onMouseLeave={() => setHoveredImage(null)}
+            >
+              <div className="relative aspect-square overflow-hidden">
+                <img
+                  src={image.url}
+                  alt={image.prompt}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                
+                {/* Overlay on hover */}
+                <div className={`absolute inset-0 bg-black/60 transition-opacity duration-300 ${
+                  hoveredImage === image.id ? 'opacity-100' : 'opacity-0'
+                }`}>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="flex gap-2">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
+                        onClick={() => handleToggleLike(image.id)}
+                      >
+                        <Heart 
+                          className={`w-4 h-4 ${
+                            image.isLiked ? 'fill-red-500 text-red-500' : 'text-white'
+                          }`} 
+                        />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
+                        onClick={() => handleDownload(image)}
+                      >
+                        <Download className="w-4 h-4 text-white" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
+                        onClick={() => handleShare(image)}
+                      >
+                        <Share2 className="w-4 h-4 text-white" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30"
+                        onClick={() => handleRemix(image)}
+                      >
+                        <Shuffle className="w-4 h-4 text-white" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <CardContent className="p-4">
+                <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                  {image.prompt}
+                </p>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Avatar className="w-6 h-6">
+                      <AvatarFallback className="text-xs">{image.author.avatar}</AvatarFallback>
+                    </Avatar>
+                    <span className="text-xs font-medium">{image.author.name}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                      <Heart className={`w-3 h-3 ${image.isLiked ? 'fill-red-500 text-red-500' : ''}`} />
+                      <span>{image.likes}</span>
+                    </div>
+                    <span>{image.timestamp.toLocaleDateString()}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

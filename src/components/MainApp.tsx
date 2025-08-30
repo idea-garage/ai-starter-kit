@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ImageGenerator } from "./ImageGenerator";
 import { ImageGallery } from "./ImageGallery";
+import { PublicGallery } from "./PublicGallery";
 import { RemixDialog } from "./RemixDialog";
-import { Sparkles, LogOut, Image, Wand2, Shuffle } from "lucide-react";
+import { Sparkles, LogOut, Image, Wand2, Shuffle, Users } from "lucide-react";
 
 interface GeneratedImage {
   id: string;
@@ -12,6 +13,7 @@ interface GeneratedImage {
   prompt: string;
   timestamp: Date;
   isLiked: boolean;
+  isPublic?: boolean;
 }
 
 interface MainAppProps {
@@ -34,6 +36,12 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
 
   const handleRemixImage = (image: GeneratedImage) => {
     setRemixImage(image);
+  };
+
+  const handleTogglePublic = (id: string) => {
+    setImages(prev => prev.map(img => 
+      img.id === id ? { ...img, isPublic: !img.isPublic } : img
+    ));
   };
 
   const handleRemixComplete = (newImage: GeneratedImage) => {
@@ -70,7 +78,7 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
       {/* Main Content */}
       <main className="container mx-auto px-6 py-8">
         <Tabs defaultValue="generate" className="space-y-8">
-          <TabsList className="glass-card p-1 grid w-full max-w-md mx-auto grid-cols-2">
+          <TabsList className="glass-card p-1 grid w-full max-w-lg mx-auto grid-cols-3">
             <TabsTrigger value="generate" className="flex items-center gap-2">
               <Wand2 className="w-4 h-4" />
               生成
@@ -78,6 +86,10 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
             <TabsTrigger value="gallery" className="flex items-center gap-2">
               <Image className="w-4 h-4" />
               ギャラリー
+            </TabsTrigger>
+            <TabsTrigger value="public" className="flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              公開作品
             </TabsTrigger>
           </TabsList>
 
@@ -98,7 +110,12 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
               images={images}
               onToggleLike={handleToggleLike}
               onRemixImage={handleRemixImage}
+              onTogglePublic={handleTogglePublic}
             />
+          </TabsContent>
+
+          <TabsContent value="public">
+            <PublicGallery />
           </TabsContent>
         </Tabs>
       </main>
