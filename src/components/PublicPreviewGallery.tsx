@@ -3,46 +3,47 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Heart, Crown, Users, ArrowRight, Lock } from "lucide-react";
-
 interface PublicPreviewGalleryProps {
   onSignUp: () => void;
 }
-
-const featuredImages = [
-  {
-    id: "featured-1",
-    url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=800&fit=crop",
-    prompt: "光るキノコと幻想的な照明がある魔法の森",
-    likes: 47,
-    author: { name: "桜井美咲", avatar: "🌸" },
-  },
-  {
-    id: "featured-2", 
-    url: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=800&fit=crop",
-    prompt: "星空の下で踊る妖精たち、月明かりの森",
-    likes: 63,
-    author: { name: "佐藤光", avatar: "✨" },
-  },
-  {
-    id: "featured-3",
-    url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=800&fit=crop",
-    prompt: "サイバーパンクの未来都市、ネオンライトが輝く夜景",
-    likes: 32,
-    author: { name: "田中雄太", avatar: "🚀" },
-  },
-];
-
-export const PublicPreviewGallery = ({ onSignUp }: PublicPreviewGalleryProps) => {
-  return (
-    <div className="space-y-8">
+const featuredImages = [{
+  id: "featured-1",
+  url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=800&fit=crop",
+  prompt: "光るキノコと幻想的な照明がある魔法の森",
+  likes: 47,
+  author: {
+    name: "桜井美咲",
+    avatar: "🌸"
+  }
+}, {
+  id: "featured-2",
+  url: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=800&fit=crop",
+  prompt: "星空の下で踊る妖精たち、月明かりの森",
+  likes: 63,
+  author: {
+    name: "佐藤光",
+    avatar: "✨"
+  }
+}, {
+  id: "featured-3",
+  url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=800&fit=crop",
+  prompt: "サイバーパンクの未来都市、ネオンライトが輝く夜景",
+  likes: 32,
+  author: {
+    name: "田中雄太",
+    avatar: "🚀"
+  }
+}];
+export const PublicPreviewGallery = ({
+  onSignUp
+}: PublicPreviewGalleryProps) => {
+  return <div className="space-y-8">
       {/* Header */}
       <div className="text-center space-y-4">
         <div className="flex items-center justify-center gap-2 mb-4">
-          <div className="p-3 rounded-lg bg-gradient-to-r from-primary to-accent">
-            <Users className="w-8 h-8 text-white" />
-          </div>
+          
         </div>
-        <h2 className="text-4xl font-bold">コミュニティギャラリー</h2>
+        <h2 className="font-bold text-2xl text-slate-300">コミュニティギャラリー</h2>
         <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
           世界中のクリエイターが生み出した素晴らしいAIアート作品
         </p>
@@ -54,14 +55,9 @@ export const PublicPreviewGallery = ({ onSignUp }: PublicPreviewGalleryProps) =>
 
       {/* Featured Gallery Preview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {featuredImages.map((image) => (
-          <Card key={image.id} className="glass-card border-yellow-500/30 group overflow-hidden">
+        {featuredImages.map(image => <Card key={image.id} className="glass-card border-yellow-500/30 group overflow-hidden">
             <div className="relative aspect-square overflow-hidden">
-              <img
-                src={image.url}
-                alt={image.prompt}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
+              <img src={image.url} alt={image.prompt} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
               
               <div className="absolute top-2 left-2">
                 <Badge className="bg-yellow-500/90 text-yellow-900 border-yellow-400">
@@ -96,8 +92,7 @@ export const PublicPreviewGallery = ({ onSignUp }: PublicPreviewGalleryProps) =>
                 </div>
               </div>
             </CardContent>
-          </Card>
-        ))}
+          </Card>)}
       </div>
 
       {/* Stats Preview */}
@@ -124,12 +119,7 @@ export const PublicPreviewGallery = ({ onSignUp }: PublicPreviewGalleryProps) =>
             完全なギャラリーへのアクセス、作品の作成・共有には無料アカウントが必要です
           </p>
           <div className="space-y-3">
-            <Button 
-              variant="hero" 
-              size="lg" 
-              className="w-full"
-              onClick={onSignUp}
-            >
+            <Button variant="hero" size="lg" className="w-full" onClick={onSignUp}>
               無料でアカウント作成
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
@@ -141,6 +131,5 @@ export const PublicPreviewGallery = ({ onSignUp }: PublicPreviewGalleryProps) =>
           </div>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 };
