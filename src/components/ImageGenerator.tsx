@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Wand2, Download, Heart, Share2, Sparkles, ImagePlus, Settings2, ChevronDown } from "lucide-react";
+import { Wand2, Download, Heart, Share2, Sparkles, ImagePlus, Settings2, ChevronDown, ChevronRight } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 
 interface GeneratedImage {
@@ -29,6 +29,7 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [currentSampleIndex, setCurrentSampleIndex] = useState(0);
   const [showStyles, setShowStyles] = useState(false);
+  const [showInspiration, setShowInspiration] = useState(true);
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   const [selectedStyle, setSelectedStyle] = useState<string>("");
   const [selectedAspectRatio, setSelectedAspectRatio] = useState<string>("1:1");
@@ -66,6 +67,14 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
 
     return () => clearInterval(interval);
   }, [samplePrompts.length]);
+
+  // Check localStorage and minimize inspiration if user has input
+  useEffect(() => {
+    const savedPrompt = localStorage.getItem('artfulai_prompt');
+    if (savedPrompt && savedPrompt.trim()) {
+      setShowInspiration(false);
+    }
+  }, []);
 
   const handleSampleClick = () => {
     setPrompt(samplePrompts[currentSampleIndex]);
@@ -146,15 +155,25 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Sample prompt display */}
-        <div 
-          className="text-center p-3 glass-card border-accent/20 rounded-lg cursor-pointer hover:border-accent/40 hover:bg-accent/5 transition-all duration-300 group"
-          onClick={handleSampleClick}
-        >
-          <p className="text-xs text-muted-foreground mb-1">インスピレーション（タップして使用）</p>
-          <p className="text-sm text-accent font-medium transition-all duration-500 ease-in-out group-hover:scale-105">
-            {samplePrompts[currentSampleIndex]}
-          </p>
-        </div>
+        {showInspiration ? (
+          <div 
+            className="text-center p-3 glass-card border-accent/20 rounded-lg cursor-pointer hover:border-accent/40 hover:bg-accent/5 transition-all duration-300 group"
+            onClick={handleSampleClick}
+          >
+            <p className="text-xs text-muted-foreground mb-1">インスピレーション（タップして使用）</p>
+            <p className="text-sm text-accent font-medium transition-all duration-500 ease-in-out group-hover:scale-105">
+              {samplePrompts[currentSampleIndex]}
+            </p>
+          </div>
+        ) : (
+          <div 
+            className="flex items-center justify-center p-2 glass-card border-accent/20 rounded-lg cursor-pointer hover:border-accent/40 hover:bg-accent/5 transition-all duration-300"
+            onClick={() => setShowInspiration(true)}
+          >
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+            <span className="text-xs text-muted-foreground ml-1">インスピレーション</span>
+          </div>
+        )}
 
         <div className="space-y-2">
           <Textarea
