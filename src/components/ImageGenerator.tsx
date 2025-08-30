@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Wand2, Download, Heart, Share2, Sparkles } from "lucide-react";
+import { Wand2, Download, Heart, Share2, Sparkles, ImagePlus, Settings2, ChevronDown } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 
 interface GeneratedImage {
@@ -22,6 +22,8 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
   const [prompt, setPrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [currentSampleIndex, setCurrentSampleIndex] = useState(0);
+  const [showStyles, setShowStyles] = useState(false);
+  const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   const { toast } = useToast();
 
   // Sample prompts in Japanese
@@ -51,6 +53,17 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
 
   const handleSampleClick = () => {
     setPrompt(samplePrompts[currentSampleIndex]);
+  };
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setUploadedImage(file);
+      toast({
+        title: "画像をアップロードしました",
+        description: "この画像を基にリミックスが可能です",
+      });
+    }
   };
 
   // Mock image URLs for demo
@@ -126,22 +139,95 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
             className="glass-card border-accent/30 min-h-[100px] resize-none"
             maxLength={500}
           />
-          <div className="text-xs text-muted-foreground text-right">
-            {prompt.length}/500
+          <div className="flex items-center justify-between">
+            <div className="text-xs text-muted-foreground">
+              {prompt.length}/500
+            </div>
+            
+            {/* Image upload button */}
+            <div className="flex items-center gap-2">
+              <label htmlFor="image-upload" className="cursor-pointer">
+                <div className="flex items-center gap-1 px-3 py-1 rounded-lg glass-card border-accent/30 hover:border-accent/50 transition-smooth text-xs text-muted-foreground hover:text-accent">
+                  <ImagePlus className="w-4 h-4" />
+                  <span>画像</span>
+                </div>
+              </label>
+              <input
+                id="image-upload"
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+            </div>
           </div>
+          
+          {/* Uploaded image preview */}
+          {uploadedImage && (
+            <div className="flex items-center gap-2 p-2 glass-card border-accent/30 rounded-lg">
+              <ImagePlus className="w-4 h-4 text-accent" />
+              <span className="text-xs text-muted-foreground flex-1 truncate">
+                {uploadedImage.name}
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setUploadedImage(null)}
+                className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+              >
+                ×
+              </Button>
+            </div>
+          )}
         </div>
         
-        <div className="grid grid-cols-2 gap-2">
-          <Input 
-            placeholder="スタイル（オプション）" 
-            className="glass-card border-accent/30" 
-          />
-          <Input 
-            placeholder="アスペクト比" 
-            defaultValue="1:1"
-            className="glass-card border-accent/30" 
-          />
-        </div>
+        {/* Styles toggle button */}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setShowStyles(!showStyles)}
+          className="w-full flex items-center justify-center gap-2 text-muted-foreground hover:text-accent transition-smooth"
+        >
+          <Settings2 className="w-4 h-4" />
+          <span className="text-xs">スタイル設定</span>
+          <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showStyles ? 'rotate-180' : ''}`} />
+        </Button>
+
+        {/* Collapsible styles area */}
+        {showStyles && (
+          <div className="space-y-3 p-4 glass-card border-accent/20 rounded-lg animate-in slide-in-from-top-2 duration-200">
+            <div className="grid grid-cols-2 gap-2">
+              <Input 
+                placeholder="スタイル（例：アニメ風）" 
+                className="glass-card border-accent/30" 
+              />
+              <Input 
+                placeholder="アスペクト比" 
+                defaultValue="1:1"
+                className="glass-card border-accent/30" 
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-2">
+              <Input 
+                placeholder="品質（例：高品質）" 
+                className="glass-card border-accent/30" 
+              />
+              <Input 
+                placeholder="ムード（例：幻想的）" 
+                className="glass-card border-accent/30" 
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-xs text-muted-foreground">除外したい要素</label>
+              <Input 
+                placeholder="例：ぼやけ、低品質、暗い..." 
+                className="glass-card border-accent/30" 
+              />
+            </div>
+          </div>
+        )}
 
         <Button 
           onClick={handleGenerate} 
