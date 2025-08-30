@@ -120,6 +120,25 @@
     overflow-x: hidden;
   }
 
+  /* Transparent scrollbars to avoid layout issues */
+  * {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Internet Explorer 10+ */
+  }
+
+  *::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: transparent;
+  }
+
   /* Animated background system */
   .mystical-background {
     position: fixed;
