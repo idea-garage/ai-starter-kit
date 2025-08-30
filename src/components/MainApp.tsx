@@ -13,7 +13,7 @@ interface GeneratedImage {
   prompt: string;
   timestamp: Date;
   isLiked: boolean;
-  isPublic?: boolean;
+  visibility: "private" | "community" | "public";
 }
 
 interface MainAppProps {
@@ -38,10 +38,17 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
     setRemixImage(image);
   };
 
-  const handleTogglePublic = (id: string) => {
-    setImages(prev => prev.map(img => 
-      img.id === id ? { ...img, isPublic: !img.isPublic } : img
-    ));
+  const handleToggleVisibility = (id: string) => {
+    setImages(prev => prev.map(img => {
+      if (img.id === id) {
+        // Cycle through visibility options
+        const nextVisibility = 
+          img.visibility === "private" ? "community" :
+          img.visibility === "community" ? "public" : "private";
+        return { ...img, visibility: nextVisibility };
+      }
+      return img;
+    }));
   };
 
   const handleRemixComplete = (newImage: GeneratedImage) => {
@@ -110,7 +117,7 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
               images={images}
               onToggleLike={handleToggleLike}
               onRemixImage={handleRemixImage}
-              onTogglePublic={handleTogglePublic}
+              onToggleVisibility={handleToggleVisibility}
             />
           </TabsContent>
 

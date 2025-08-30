@@ -13,6 +13,7 @@ interface GeneratedImage {
   prompt: string;
   timestamp: Date;
   isLiked: boolean;
+  visibility: "private" | "community" | "public";
 }
 
 interface ImageGeneratorProps {
@@ -115,6 +116,7 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
       prompt,
       timestamp: new Date(),
       isLiked: false,
+      visibility: "private", // Default to private
     };
 
     onImageGenerated(newImage);

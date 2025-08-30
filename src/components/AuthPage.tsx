@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Sparkles, Wand2, Image } from "lucide-react";
+import { Sparkles, Wand2, Image, ArrowRight, Eye } from "lucide-react";
+import { PublicPreviewGallery } from "./PublicPreviewGallery";
 import heroImage from "@/assets/hero-bg.jpg";
 
 interface AuthPageProps {
@@ -13,12 +14,44 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPreview, setShowPreview] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Mock authentication
     onLogin();
   };
+
+  if (showPreview) {
+    return (
+      <div className="min-h-screen">
+        <div className="container mx-auto px-6 py-8">
+          {/* Header with back button */}
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-gradient-to-r from-primary to-accent">
+                <Sparkles className="w-6 h-6 text-white" />
+              </div>
+              <h1 className="text-2xl font-bold gradient-text">ArtfulAI</h1>
+            </div>
+            <Button 
+              variant="ghost" 
+              onClick={() => setShowPreview(false)}
+              className="flex items-center gap-2"
+            >
+              <ArrowRight className="w-4 h-4 rotate-180" />
+              戻る
+            </Button>
+          </div>
+          
+          <PublicPreviewGallery onSignUp={() => {
+            setShowPreview(false);
+            setIsLogin(false);
+          }} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
@@ -124,6 +157,18 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
             <Sparkles className="w-6 h-6 text-accent mx-auto mb-2" />
             <p className="text-xs text-muted-foreground">作成</p>
           </div>
+        </div>
+
+        {/* Public gallery preview CTA */}
+        <div className="mt-8">
+          <Button
+            variant="outline"
+            className="w-full glass-card border-accent/30 hover:border-accent/50"
+            onClick={() => setShowPreview(true)}
+          >
+            <Eye className="w-4 h-4 mr-2" />
+            コミュニティ作品をプレビュー
+          </Button>
         </div>
       </div>
     </div>

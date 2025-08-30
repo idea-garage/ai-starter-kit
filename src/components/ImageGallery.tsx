@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Download, Share2, MoreHorizontal, Shuffle, Globe, Lock } from "lucide-react";
-import { useToast } from "@/components/ui/use-toast";
+import { Heart, Download, Share2, MoreHorizontal, Shuffle, Globe, Lock, Users } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface GeneratedImage {
   id: string;
@@ -11,17 +11,18 @@ interface GeneratedImage {
   prompt: string;
   timestamp: Date;
   isLiked: boolean;
-  isPublic?: boolean;
+  visibility: "private" | "community" | "public";
 }
 
 interface ImageGalleryProps {
   images: GeneratedImage[];
   onToggleLike: (id: string) => void;
   onRemixImage: (image: GeneratedImage) => void;
-  onTogglePublic?: (id: string) => void;
+  onToggleVisibility?: (id: string) => void;
 }
 
-export const ImageGallery = ({ images, onToggleLike, onRemixImage, onTogglePublic }: ImageGalleryProps) => {
+export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisibility }: ImageGalleryProps) => {
+  const [showVisibilityMenu, setShowVisibilityMenu] = useState<string | null>(null);
   const [hoveredImage, setHoveredImage] = useState<string | null>(null);
   const { toast } = useToast();
 
@@ -41,16 +42,24 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onTogglePubli
     });
   };
 
-  const handleTogglePublic = (image: GeneratedImage) => {
-    if (onTogglePublic) {
-      onTogglePublic(image.id);
+  const handleToggleVisibility = (image: GeneratedImage, newVisibility: "private" | "community" | "public") => {
+    if (onToggleVisibility) {
+      onToggleVisibility(image.id);
+      const visibilityLabels = {
+        private: "プライベート",
+        community: "コミュニティ限定",
+        public: "一般公開"
+      };
       toast({
-        title: image.isPublic ? "プライベートに変更しました" : "公開しました",
-        description: image.isPublic 
+        title: `${visibilityLabels[newVisibility]}に変更しました`,
+        description: newVisibility === "private" 
           ? "この作品は非公開になりました" 
-          : "この作品がコミュニティギャラリーに公開されました",
+          : newVisibility === "community"
+          ? "この作品はコミュニティメンバーのみ閲覧可能です"
+          : "この作品が一般公開されました",
       });
     }
+    setShowVisibilityMenu(null);
   };
 
   if (images.length === 0) {
@@ -74,7 +83,7 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onTogglePubli
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold">あなたの作品</h2>
         <Badge variant="secondary" className="glass-card">
-          {images.length} {images.length === 1 ? '枚' : '枚'}
+          {images.length} 枚
         </Badge>
       </div>
 
@@ -93,25 +102,32 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onTogglePubli
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
               
-              {/* Public/Private indicator */}
+              {/* Visibility indicator */}
               <div className="absolute top-2 right-2">
                 <Badge 
-                  variant={image.isPublic ? "default" : "secondary"}
+                  variant={image.visibility === "private" ? "secondary" : "default"}
                   className={`${
-                    image.isPublic 
-                      ? "bg-green-500/90 text-white border-green-400" 
-                      : "glass-card border-muted"
+                    image.visibility === "private"
+                      ? "glass-card border-muted"
+                      : image.visibility === "community" 
+                      ? "bg-blue-500/90 text-white border-blue-400"
+                      : "bg-green-500/90 text-white border-green-400"
                   }`}
                 >
-                  {image.isPublic ? (
-                    <>
-                      <Globe className="w-3 h-3 mr-1" />
-                      公開
-                    </>
-                  ) : (
+                  {image.visibility === "private" ? (
                     <>
                       <Lock className="w-3 h-3 mr-1" />
                       非公開
+                    </>
+                  ) : image.visibility === "community" ? (
+                    <>
+                      <Users className="w-3 h-3 mr-1" />
+                      コミュニティ
+                    </>
+                  ) : (
+                    <>
+                      <Globe className="w-3 h-3 mr-1" />
+                      一般公開
                     </>
                   )}
                 </Badge>
@@ -155,22 +171,59 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onTogglePubli
                     >
                       <Shuffle className="w-4 h-4 text-white" />
                     </Button>
-                    {onTogglePublic && (
+                    {onToggleVisibility && (
                       <Button
                         size="icon"
                         variant="glass"
-                        onClick={() => handleTogglePublic(image)}
+                        onClick={() => setShowVisibilityMenu(showVisibilityMenu === image.id ? null : image.id)}
                       >
-                        {image.isPublic ? (
-                          <Lock className="w-4 h-4 text-white" />
-                        ) : (
-                          <Globe className="w-4 h-4 text-white" />
-                        )}
+                        <MoreHorizontal className="w-4 h-4 text-white" />
                       </Button>
                     )}
                   </div>
                 </div>
               </div>
+
+              {/* Visibility dropdown menu */}
+              {showVisibilityMenu === image.id && onToggleVisibility && (
+                <div className="absolute top-2 left-2 z-10">
+                  <div className="glass-card border-accent/30 p-2 space-y-1 min-w-[120px]">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={`w-full justify-start text-xs ${
+                        image.visibility === "private" ? "bg-accent/20" : ""
+                      }`}
+                      onClick={() => handleToggleVisibility(image, "private")}
+                    >
+                      <Lock className="w-3 h-3 mr-2" />
+                      非公開
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={`w-full justify-start text-xs ${
+                        image.visibility === "community" ? "bg-accent/20" : ""
+                      }`}
+                      onClick={() => handleToggleVisibility(image, "community")}
+                    >
+                      <Users className="w-3 h-3 mr-2" />
+                      コミュニティ
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={`w-full justify-start text-xs ${
+                        image.visibility === "public" ? "bg-accent/20" : ""
+                      }`}
+                      onClick={() => handleToggleVisibility(image, "public")}
+                    >
+                      <Globe className="w-3 h-3 mr-2" />
+                      一般公開
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <CardContent className="p-4">
