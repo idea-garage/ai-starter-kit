@@ -21,7 +21,11 @@ interface ImageGeneratorProps {
 }
 
 export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(() => {
+    // Restore prompt from localStorage on component mount
+    const savedPrompt = localStorage.getItem('artfulai_prompt');
+    return savedPrompt || "";
+  });
   const [isGenerating, setIsGenerating] = useState(false);
   const [currentSampleIndex, setCurrentSampleIndex] = useState(0);
   const [showStyles, setShowStyles] = useState(false);
