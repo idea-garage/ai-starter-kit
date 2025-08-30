@@ -23,9 +23,11 @@ interface MainAppProps {
 export const MainApp = ({ onLogout }: MainAppProps) => {
   const [images, setImages] = useState<GeneratedImage[]>([]);
   const [remixImage, setRemixImage] = useState<GeneratedImage | null>(null);
+  const [activeTab, setActiveTab] = useState("generate");
 
   const handleImageGenerated = (image: GeneratedImage) => {
     setImages(prev => [image, ...prev]);
+    setActiveTab("gallery"); // Switch to gallery tab after image creation
   };
 
   const handleToggleLike = (id: string) => {
@@ -84,7 +86,7 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
 
       {/* Main Content */}
       <main className="container mx-auto px-6 py-8">
-        <Tabs defaultValue="generate" className="space-y-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
           <TabsList className="glass-card p-1 grid w-full max-w-lg mx-auto grid-cols-3">
             <TabsTrigger value="generate" className="flex items-center gap-2">
               <Wand2 className="w-4 h-4" />
@@ -122,7 +124,7 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
           </TabsContent>
 
           <TabsContent value="public">
-            <PublicGallery />
+            <PublicGallery onRemixImage={handleRemixImage} />
           </TabsContent>
         </Tabs>
       </main>

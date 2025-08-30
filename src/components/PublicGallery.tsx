@@ -20,7 +20,20 @@ interface PublicImage {
   featured?: boolean;
 }
 
-export const PublicGallery = () => {
+interface GeneratedImage {
+  id: string;
+  url: string;
+  prompt: string;
+  timestamp: Date;
+  isLiked: boolean;
+  visibility: "private" | "community" | "public";
+}
+
+interface PublicGalleryProps {
+  onRemixImage?: (image: GeneratedImage) => void;
+}
+
+export const PublicGallery = ({ onRemixImage }: PublicGalleryProps) => {
   const [hoveredImage, setHoveredImage] = useState<string | null>(null);
   const [images, setImages] = useState<PublicImage[]>([
     // Mock data for public gallery
@@ -111,6 +124,20 @@ export const PublicGallery = () => {
   };
 
   const handleRemix = (image: PublicImage) => {
+    // Convert PublicImage to GeneratedImage format for remix
+    const generatedImage: GeneratedImage = {
+      id: image.id,
+      url: image.url,
+      prompt: image.prompt,
+      timestamp: image.timestamp,
+      isLiked: image.isLiked,
+      visibility: "public"
+    };
+    
+    if (onRemixImage) {
+      onRemixImage(generatedImage);
+    }
+    
     toast({
       title: "リミックスを開始",
       description: "この作品を基にした新しい作品を作成します",
