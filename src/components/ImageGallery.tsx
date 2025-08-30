@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Download, Share2, MoreHorizontal, Shuffle, Globe, Lock, Users, Filter, Maximize } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Heart, Download, Share2, Trash2, Shuffle, Globe, Lock, Users, Filter, Maximize } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface GeneratedImage {
@@ -19,13 +20,14 @@ interface ImageGalleryProps {
   onToggleLike: (id: string) => void;
   onRemixImage: (image: GeneratedImage) => void;
   onToggleVisibility?: (id: string) => void;
+  onDeleteImage?: (id: string) => void;
 }
 
-export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisibility }: ImageGalleryProps) => {
-  const [showVisibilityMenu, setShowVisibilityMenu] = useState<string | null>(null);
+export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisibility, onDeleteImage }: ImageGalleryProps) => {
   const [hoveredImage, setHoveredImage] = useState<string | null>(null);
   const [showLikedOnly, setShowLikedOnly] = useState(false);
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const filteredImages = showLikedOnly ? images.filter(img => img.isLiked) : images;
@@ -46,24 +48,41 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
     });
   };
 
-  const handleToggleVisibility = (image: GeneratedImage, newVisibility: "private" | "community" | "public") => {
-    if (onToggleVisibility) {
-      onToggleVisibility(image.id);
-      const visibilityLabels = {
-        private: "プライベート",
-        community: "コミュニティ限定",
-        public: "一般公開"
-      };
+  const handleCycleVisibility = (image: GeneratedImage) => {
+    if (!onToggleVisibility) return;
+    
+    const visibilityOrder: ("private" | "community" | "public")[] = ["private", "community", "public"];
+    const currentIndex = visibilityOrder.indexOf(image.visibility);
+    const nextIndex = (currentIndex + 1) % visibilityOrder.length;
+    const newVisibility = visibilityOrder[nextIndex];
+    
+    onToggleVisibility(image.id);
+    
+    const visibilityLabels = {
+      private: "プライベート",
+      community: "コミュニティ限定", 
+      public: "一般公開"
+    };
+    
+    toast({
+      title: `${visibilityLabels[newVisibility]}に変更しました`,
+      description: newVisibility === "private" 
+        ? "この作品は非公開になりました" 
+        : newVisibility === "community"
+        ? "この作品はコミュニティメンバーのみ閲覧可能です"
+        : "この作品が一般公開されました",
+    });
+  };
+
+  const handleDeleteConfirm = (imageId: string) => {
+    if (onDeleteImage) {
+      onDeleteImage(imageId);
       toast({
-        title: `${visibilityLabels[newVisibility]}に変更しました`,
-        description: newVisibility === "private" 
-          ? "この作品は非公開になりました" 
-          : newVisibility === "community"
-          ? "この作品はコミュニティメンバーのみ閲覧可能です"
-          : "この作品が一般公開されました",
+        title: "画像を削除しました",
+        description: "選択した画像が削除されました",
       });
     }
-    setShowVisibilityMenu(null);
+    setDeleteConfirmId(null);
   };
 
   if (images.length === 0) {
@@ -210,55 +229,32 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
                       <Button
                         size="icon"
                         variant="glass"
-                        onClick={() => setShowVisibilityMenu(showVisibilityMenu === image.id ? null : image.id)}
+                        onClick={() => handleCycleVisibility(image)}
+                        title="公開設定を変更"
                       >
-                        <MoreHorizontal className="w-4 h-4 text-white" />
+                        {image.visibility === "private" ? (
+                          <Lock className="w-4 h-4 text-white" />
+                        ) : image.visibility === "community" ? (
+                          <Users className="w-4 h-4 text-white" />
+                        ) : (
+                          <Globe className="w-4 h-4 text-white" />
+                        )}
+                      </Button>
+                    )}
+                    {onDeleteImage && (
+                      <Button
+                        size="icon"
+                        variant="glass"
+                        onClick={() => setDeleteConfirmId(image.id)}
+                        title="画像を削除"
+                      >
+                        <Trash2 className="w-4 h-4 text-white" />
                       </Button>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* Visibility dropdown menu */}
-              {showVisibilityMenu === image.id && onToggleVisibility && (
-                <div className="absolute top-2 left-2 z-10">
-                  <div className="glass-card border-accent/30 p-2 space-y-1 min-w-[120px]">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={`w-full justify-start text-xs ${
-                        image.visibility === "private" ? "bg-accent/20" : ""
-                      }`}
-                      onClick={() => handleToggleVisibility(image, "private")}
-                    >
-                      <Lock className="w-3 h-3 mr-2" />
-                      非公開
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={`w-full justify-start text-xs ${
-                        image.visibility === "community" ? "bg-accent/20" : ""
-                      }`}
-                      onClick={() => handleToggleVisibility(image, "community")}
-                    >
-                      <Users className="w-3 h-3 mr-2" />
-                      コミュニティ
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={`w-full justify-start text-xs ${
-                        image.visibility === "public" ? "bg-accent/20" : ""
-                      }`}
-                      onClick={() => handleToggleVisibility(image, "public")}
-                    >
-                      <Globe className="w-3 h-3 mr-2" />
-                      一般公開
-                    </Button>
-                  </div>
-                </div>
-              )}
             </div>
 
             <CardContent className="p-4">
@@ -311,6 +307,29 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteConfirmId !== null} onOpenChange={() => setDeleteConfirmId(null)}>
+        <AlertDialogContent className="glass-card border-accent/30">
+          <AlertDialogHeader>
+            <AlertDialogTitle>画像を削除しますか？</AlertDialogTitle>
+            <AlertDialogDescription>
+              この操作は取り消せません。画像が完全に削除されます。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setDeleteConfirmId(null)}>
+              キャンセル
+            </AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => deleteConfirmId && handleDeleteConfirm(deleteConfirmId)}
+              className="bg-red-500 hover:bg-red-600"
+            >
+              削除する
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
