@@ -17,7 +17,7 @@ export const MysticalBackground = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentBgIndex((prev) => (prev + 1) % backgrounds.length);
-    }, 30000); // Change every 30 seconds
+    }, 10000); // Change every 10 seconds
 
     return () => clearInterval(interval);
   }, [backgrounds.length]);
