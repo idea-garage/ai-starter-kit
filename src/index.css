@@ -6,49 +6,49 @@
 
 @layer base {
   :root {
-    /* Base colors */
-    --background: 240 10% 3.9%;
+    /* Base colors - brightened for mystical feel */
+    --background: 240 15% 8%;
     --foreground: 0 0% 98%;
 
-    --card: 240 10% 7%;
+    --card: 240 15% 12%;
     --card-foreground: 0 0% 98%;
 
-    --popover: 240 10% 7%;
+    --popover: 240 15% 12%;
     --popover-foreground: 0 0% 98%;
 
-    /* AI-themed purple/blue palette */
-    --primary: 263 70% 50%;
+    /* AI-themed purple/blue palette - brighter */
+    --primary: 263 70% 55%;
     --primary-foreground: 0 0% 98%;
-    --primary-glow: 270 100% 70%;
+    --primary-glow: 270 100% 75%;
 
-    --secondary: 240 10% 15%;
+    --secondary: 240 15% 18%;
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 240 10% 15%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted: 240 15% 18%;
+    --muted-foreground: 240 8% 70%;
 
-    --accent: 270 60% 60%;
+    --accent: 270 60% 65%;
     --accent-foreground: 0 0% 98%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 10% 15%;
-    --input: 240 10% 15%;
-    --ring: 263 70% 50%;
+    --border: 240 15% 20%;
+    --input: 240 15% 20%;
+    --ring: 263 70% 55%;
 
     --radius: 0.75rem;
 
-    /* Custom design tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(263 70% 50%) 0%, hsl(270 100% 70%) 100%);
-    --gradient-secondary: linear-gradient(135deg, hsl(240 10% 15%) 0%, hsl(240 10% 25%) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(263 70% 20%) 0%, hsl(270 100% 30%) 50%, hsl(280 100% 40%) 100%);
+    /* Custom design tokens - brighter */
+    --gradient-primary: linear-gradient(135deg, hsl(263 70% 55%) 0%, hsl(270 100% 75%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(240 15% 18%) 0%, hsl(240 15% 28%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(263 70% 25%) 0%, hsl(270 100% 35%) 50%, hsl(280 100% 45%) 100%);
     
-    --glass-bg: hsl(240 10% 15% / 0.8);
-    --glass-border: hsl(240 10% 25% / 0.3);
+    --glass-bg: hsl(240 15% 18% / 0.8);
+    --glass-border: hsl(240 15% 30% / 0.3);
     
-    --shadow-glow: 0 0 30px hsl(270 100% 70% / 0.3);
-    --shadow-card: 0 8px 32px hsl(240 10% 3.9% / 0.5);
+    --shadow-glow: 0 0 30px hsl(270 100% 75% / 0.4);
+    --shadow-card: 0 8px 32px hsl(240 15% 8% / 0.5);
     
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-bounce: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
@@ -116,8 +116,38 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Animated background system */
+  .mystical-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    opacity: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: opacity 2s ease-in-out;
+  }
+
+  .mystical-background.active {
+    opacity: 0.4;
+  }
+
+  .mystical-background::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     background: var(--gradient-hero);
-    background-attachment: fixed;
+    opacity: 0.7;
   }
 }
 
