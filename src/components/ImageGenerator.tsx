@@ -49,6 +49,10 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
     return () => clearInterval(interval);
   }, [samplePrompts.length]);
 
+  const handleSampleClick = () => {
+    setPrompt(samplePrompts[currentSampleIndex]);
+  };
+
   // Mock image URLs for demo
   const mockImages = [
     "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=800&fit=crop",
@@ -104,9 +108,12 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Sample prompt display */}
-        <div className="text-center p-3 glass-card border-accent/20 rounded-lg">
-          <p className="text-xs text-muted-foreground mb-1">インスピレーション</p>
-          <p className="text-sm text-accent font-medium transition-all duration-500 ease-in-out">
+        <div 
+          className="text-center p-3 glass-card border-accent/20 rounded-lg cursor-pointer hover:border-accent/40 hover:bg-accent/5 transition-all duration-300 group"
+          onClick={handleSampleClick}
+        >
+          <p className="text-xs text-muted-foreground mb-1">インスピレーション（タップして使用）</p>
+          <p className="text-sm text-accent font-medium transition-all duration-500 ease-in-out group-hover:scale-105">
             {samplePrompts[currentSampleIndex]}
           </p>
         </div>
