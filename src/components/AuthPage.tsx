@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Wand2, Image, Send } from "lucide-react";
 import { PublicPreviewGallery } from "./PublicPreviewGallery";
 import { LoginModal } from "./LoginModal";
@@ -74,24 +74,26 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
           </p>
         </div>
 
-        {/* Simple input form at top */}
+        {/* Textarea form at top */}
         <div className="max-w-2xl mx-auto mb-12">
           <div className="relative">
-            <Input
-              placeholder="どんな画像を作りたいですか？例：夕焼けの海、幻想的な森..."
+            <Textarea
+              placeholder="どんな画像を作りたいですか？&#10;&#10;例：&#10;• 夕焼けの海辺で踊る少女&#10;• 幻想的な森の中の光る蝶々&#10;• 未来都市のネオンサイン"
               value={promptText}
               onChange={(e) => handleInputChange(e.target.value)}
               onClick={handleInputClick}
-              className="glass-card border-accent/30 text-lg py-4 pr-12 cursor-pointer"
+              className="glass-card border-accent/30 text-lg py-4 pr-16 cursor-pointer resize-none min-h-[120px]"
+              rows={5}
               readOnly
             />
             <Button 
-              size="icon" 
-              variant="ghost"
-              className="absolute right-2 top-1/2 -translate-y-1/2"
+              size="lg"
+              variant="hero"
+              className="absolute right-3 bottom-3 px-6"
               onClick={handleInputClick}
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4 mr-2" />
+              作成開始
             </Button>
           </div>
           <p className="text-xs text-muted-foreground text-center mt-2">
