@@ -20,11 +20,7 @@ export const LoginModal = ({ isOpen, onClose, onLogin, initialPrompt }: LoginMod
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    if (initialPrompt && isOpen) {
-      localStorage.setItem('artfulai_prompt', initialPrompt);
-    }
-  }, [initialPrompt, isOpen]);
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

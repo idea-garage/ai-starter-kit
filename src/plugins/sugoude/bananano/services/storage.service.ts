@@ -169,6 +169,32 @@ export class StorageService {
   }
 
   /**
+   * 画像メタデータを削除
+   */
+  static async deleteImageMetadata(imageId: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      const { error } = await supabase
+        .from('bananano_generation')
+        .delete()
+        .eq('id', imageId);
+
+      if (error) {
+        return {
+          success: false,
+          error: error.message
+        };
+      }
+
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error occurred'
+      };
+    }
+  }
+
+  /**
    * ユーザーの画像メタデータを取得
    */
   static async getUserImageMetadata(userId: string): Promise<{ success: boolean; images?: GeneratedImageData[]; error?: string }> {

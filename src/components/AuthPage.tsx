@@ -25,13 +25,7 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
     "古代の神殿に差し込む神秘的な光"
   ];
 
-  useEffect(() => {
-    // Restore prompt from localStorage
-    const savedPrompt = localStorage.getItem('artfulai_prompt');
-    if (savedPrompt) {
-      setPromptText(savedPrompt);
-    }
-  }, []);
+
 
   // Cycle through inspiration prompts
   useEffect(() => {
@@ -43,12 +37,10 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
 
   const handleInspirationClick = () => {
     setPromptText(inspirationPrompts[currentSampleIndex]);
-    localStorage.setItem('artfulai_prompt', inspirationPrompts[currentSampleIndex]);
   };
 
   const handleInputChange = (value: string) => {
     setPromptText(value);
-    localStorage.setItem('artfulai_prompt', value);
   };
 
   const handleInputClick = () => {

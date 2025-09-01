@@ -9,6 +9,7 @@ import { RemixDialog } from "./RemixDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { Banana, LogOut, Image, Wand2, Shuffle, Users } from "lucide-react";
 import StorageService from "@/plugins/sugoude/bananano/services/storage.service";
+import { supabase } from "@/integrations/supabase/client";
 import type { User } from '@supabase/supabase-js';
 
 interface GeneratedImage {
@@ -44,19 +45,6 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
           setImages(result.images);
         } else {
           console.error('Failed to load images from Supabase:', result.error);
-          // フォールバック: ローカルストレージから読み込み
-          const savedImages = localStorage.getItem('artfulai_images');
-          if (savedImages) {
-            try {
-              const parsedImages = JSON.parse(savedImages).map((img: any) => ({
-                ...img,
-                timestamp: new Date(img.timestamp)
-              }));
-              setImages(parsedImages);
-            } catch (error) {
-              console.error('Failed to load saved images:', error);
-            }
-          }
         }
       } catch (error) {
         console.error('Error loading user images:', error);
@@ -64,31 +52,9 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
     };
 
     loadUserImages();
-
-    const savedRemixImage = localStorage.getItem('artfulai_remix_image');
-    if (savedRemixImage) {
-      setRemixImageData(savedRemixImage);
-    }
   }, [user]);
 
-  // ローカルストレージへのバックアップ保存（軽量化）
-  useEffect(() => {
-    if (!user || images.length === 0) return;
-    
-    try {
-      // メタデータのみ保存（URLは除外してサイズ削減）
-      const lightweightData = images.slice(0, 50).map(img => ({
-        id: img.id,
-        prompt: img.prompt.substring(0, 100), // プロンプトも短縮
-        timestamp: img.timestamp,
-        isLiked: img.isLiked,
-        visibility: img.visibility
-      }));
-      localStorage.setItem('artfulai_images_backup', JSON.stringify(lightweightData));
-    } catch (error) {
-      console.error('Failed to save backup to localStorage:', error);
-    }
-  }, [images, user]);
+
 
   const handleImageGenerated = async (image: GeneratedImage) => {
     if (!user) return;
@@ -137,8 +103,6 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
   };
 
   const handleRemixImage = (image: GeneratedImage) => {
-    // リミックス画像をローカルストレージに保存
-    localStorage.setItem('artfulai_remix_image', image.url);
     setRemixImageData(image.url);
     
     // banananoタブに切り替え
@@ -165,20 +129,42 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
   };
 
   const clearRemixImage = () => {
-    localStorage.removeItem('artfulai_remix_image');
     setRemixImageData(null);
   };
 
-  const clearOldImages = () => {
+  const clearOldImages = async () => {
+    if (!user) return;
+    
     try {
-      localStorage.removeItem('artfulai_images');
+      // Supabaseから画像を削除
+      for (const image of images) {
+        // ストレージから画像ファイルを削除
+        if (image.url.includes('supabase.co')) {
+          const pathMatch = image.url.match(/\/storage\/v1\/object\/public\/bananano\/(.+)/);
+          if (pathMatch) {
+            await StorageService.deleteImage(pathMatch[1]);
+          }
+        }
+      }
+      
+      // データベースからメタデータを削除（StorageService経由）
+      for (const image of images) {
+        try {
+          await StorageService.deleteImageMetadata(image.id);
+        } catch (error) {
+          console.error(`Failed to delete metadata for image ${image.id}:`, error);
+        }
+      }
+      
       setImages([]);
-      toast({
-        title: "画像履歴をクリアしました",
-        description: "ストレージ容量を確保するため、すべての画像履歴を削除しました",
-      });
+      toast({ title: "履歴クリア完了", description: "すべての画像履歴を削除しました" });
     } catch (error) {
       console.error('Failed to clear images:', error);
+      toast({ 
+        title: "エラー", 
+        description: "画像履歴の削除に失敗しました", 
+        variant: "destructive" 
+      });
     }
   };
 
