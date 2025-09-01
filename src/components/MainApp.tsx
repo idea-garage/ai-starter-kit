@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ImageGenerator } from "./ImageGenerator";
+import { BanananoText2Image } from "./BanananoText2Image.tsx";
 import { ImageGallery } from "./ImageGallery";
 import { PublicGallery } from "./PublicGallery";
 import { RemixDialog } from "./RemixDialog";
@@ -24,6 +25,7 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
   const [images, setImages] = useState<GeneratedImage[]>([]);
   const [remixImage, setRemixImage] = useState<GeneratedImage | null>(null);
   const [activeTab, setActiveTab] = useState("generate");
+  const [generatorMode, setGeneratorMode] = useState<"standard" | "bananano">("standard");
 
   const handleImageGenerated = (image: GeneratedImage) => {
     setImages(prev => [image, ...prev]);
@@ -111,7 +113,34 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
                   アイデアをAIで美しいビジュアルアートに変換
                 </p>
               </div>
-              <ImageGenerator onImageGenerated={handleImageGenerated} />
+              {/* 生成モード切替（デザインテイスト維持） */}
+              <div className="glass-card border-accent/30 rounded-lg p-1 mb-4 flex w-full max-w-md mx-auto">
+                <button
+                  className={`flex-1 px-3 py-2 rounded-md text-sm transition-colors ${
+                    generatorMode === "standard"
+                      ? "bg-accent/10 text-accent"
+                      : "text-muted-foreground hover:text-accent"
+                  }`}
+                  onClick={() => setGeneratorMode("standard")}
+                >
+                  標準
+                </button>
+                <button
+                  className={`flex-1 px-3 py-2 rounded-md text-sm transition-colors ${
+                    generatorMode === "bananano"
+                      ? "bg-accent/10 text-accent"
+                      : "text-muted-foreground hover:text-accent"
+                  }`}
+                  onClick={() => setGeneratorMode("bananano")}
+                >
+                  Bananano
+                </button>
+              </div>
+              {generatorMode === "standard" ? (
+                <ImageGenerator onImageGenerated={handleImageGenerated} />
+              ) : (
+                <BanananoText2Image onImageGenerated={handleImageGenerated} />
+              )}
             </div>
           </TabsContent>
 

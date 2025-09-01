@@ -1,0 +1,15 @@
+# ベースプラグイン - 編集不可設定
+# このファイルはプラットフォーム側で管理され、ユーザー側での編集は禁止
+
+# 全ファイルを読み取り専用に設定
+* -text
+*.ts -text
+*.tsx -text
+*.json -text
+*.md -text
+
+# プラットフォーム管理フラグ
+*.ts binary
+*.tsx binary
+*.json binary
+*.md binary

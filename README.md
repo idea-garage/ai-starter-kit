@@ -1,73 +1,68 @@
-# Welcome to your Lovable project
+# Sugoude サンプルプロジェクト
 
-## Project info
+スゴウデのプラグインを動かすためのサンプルプロジェクトです。
 
-**URL**: https://lovable.dev/projects/88aa9c2a-37de-4bfb-a333-c8829f82f8d4
+## 同梱内容
 
-## How can I edit this code?
+- bananano プラグイン、UI
+  Gemini 2.5 Flash Image(nano-banana)による画像生成プラグイン
 
-There are several ways of editing your application.
+## セットアップ
 
-**Use Lovable**
+### 1. Google AI Studio
+1. [Google AI Studio](https://aistudio.google.com/apikey)にアクセス
+2. 「+APIキーを作成」でAPIキーを取得
+3. 「お支払い情報を設定」で請求先アカウントと紐づけ
+   - 予算アラートの設定を推奨
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/88aa9c2a-37de-4bfb-a333-c8829f82f8d4) and start prompting.
+### 2. Supabase
 
-Changes made via Lovable will be committed automatically to this repo.
+1. Supabaseクライアント設定
+任意のSupabaseプロジェクトURLとキーを設定
 
-**Use your preferred IDE**
+src/integrations/supabase/client.ts
+```
+const SUPABASE_URL = "https://your-project-ref.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "your-supabase-anon-key"
+```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+2. Edge Functions用のSecret設定（CLIまたはダッシュボード）
+Edge Functions > Secrets に以下を追加してSave
+Key: GEMINI_API_KEY
+Value: 取得したAPIキー
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+3. デプロイ
+```bash
+supabase functions deploy
+```
 
-Follow these steps:
+### 3. 依存関係インストール
+ターミナル等にて
+```bash
+npm install
+```
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+### 4. 開発サーバー起動
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## デプロイ
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Cloudflare等でデプロイする際は、以下の環境変数設定を推奨：
+※Lovableでの接続プレビューはできない
 
-**Use GitHub Codespaces**
+```bash
+VITE_SUPABASE_URL=your-project-url
+VITE_SUPABASE_PUBLISHABLE_KEY=your-anon-key
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## 設定ファイル
 
-## What technologies are used for this project?
+`src/integrations/supabase/client.ts`のSupabaseクライアント設定変更：
 
-This project is built with:
+```typescript
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/88aa9c2a-37de-4bfb-a333-c8829f82f8d4) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
