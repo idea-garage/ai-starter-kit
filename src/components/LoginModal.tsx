@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Banana } from "lucide-react";
+import { useToast } from "@/components/ui/use-toast";
+import { Banana, Loader2 } from "lucide-react";
+import AuthService from "@/plugins/sugoude/bananano/services/auth.service";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -12,9 +14,11 @@ interface LoginModalProps {
 }
 
 export const LoginModal = ({ isOpen, onClose, onLogin, initialPrompt }: LoginModalProps) => {
+  const { toast } = useToast();
   const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState("demo@artfulai.com");
-  const [password, setPassword] = useState("SecureArt2024!@#");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (initialPrompt && isOpen) {
@@ -22,9 +26,47 @@ export const LoginModal = ({ isOpen, onClose, onLogin, initialPrompt }: LoginMod
     }
   }, [initialPrompt, isOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onLogin();
+    
+    if (!email.trim() || !password.trim()) {
+      toast({
+        title: "入力エラー",
+        description: "メールアドレスとパスワードを入力してください",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const result = isLogin 
+        ? await AuthService.signIn(email, password)
+        : await AuthService.signUp(email, password);
+
+      if (result.success) {
+        toast({
+          title: isLogin ? "ログイン成功" : "アカウント作成成功",
+          description: isLogin ? "おかえりなさい！" : "アカウントが作成されました",
+        });
+        onLogin();
+      } else {
+        toast({
+          title: isLogin ? "ログインエラー" : "アカウント作成エラー",
+          description: result.error || "処理に失敗しました",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "エラー",
+        description: "予期しないエラーが発生しました",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -66,8 +108,15 @@ export const LoginModal = ({ isOpen, onClose, onLogin, initialPrompt }: LoginMod
               className="glass-card border-accent/30"
             />
           </div>
-          <Button type="submit" className="w-full" variant="hero" size="lg">
-            {isLogin ? "ログイン" : "アカウント作成"}
+          <Button type="submit" className="w-full" variant="hero" size="lg" disabled={isLoading}>
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                処理中...
+              </>
+            ) : (
+              isLogin ? "ログイン" : "アカウント作成"
+            )}
           </Button>
         </form>
 

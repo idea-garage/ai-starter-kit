@@ -8,6 +8,8 @@ import { PublicGallery } from "./PublicGallery";
 import { RemixDialog } from "./RemixDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { Banana, LogOut, Image, Wand2, Shuffle, Users } from "lucide-react";
+import StorageService from "@/plugins/sugoude/bananano/services/storage.service";
+import type { User } from '@supabase/supabase-js';
 
 interface GeneratedImage {
   id: string;
@@ -20,9 +22,10 @@ interface GeneratedImage {
 
 interface MainAppProps {
   onLogout: () => void;
+  user: User | null;
 }
 
-export const MainApp = ({ onLogout }: MainAppProps) => {
+export const MainApp = ({ onLogout, user }: MainAppProps) => {
   const { toast } = useToast();
   const [images, setImages] = useState<GeneratedImage[]>([]);
   const [remixImage, setRemixImage] = useState<GeneratedImage | null>(null);
@@ -102,9 +105,44 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
     }
   }, [images]);
 
-  const handleImageGenerated = (image: GeneratedImage) => {
-    setImages(prev => [image, ...prev]);
-    setActiveTab("gallery"); // Switch to gallery tab after image creation
+  const handleImageGenerated = async (image: GeneratedImage) => {
+    if (!user) return;
+
+    try {
+      // Supabaseストレージに画像をアップロード
+      const uploadResult = await StorageService.uploadImage(
+        user.id, 
+        image.url, 
+        `generated-${image.id}.png`
+      );
+
+      if (uploadResult.success && uploadResult.url) {
+        // ストレージURLで画像データを更新
+        const updatedImage = { ...image, url: uploadResult.url };
+        
+        // メタデータをデータベースに保存
+        await StorageService.saveImageMetadata({
+          ...updatedImage,
+          userId: user.id
+        });
+
+        setImages(prev => [updatedImage, ...prev]);
+      } else {
+        // ストレージ失敗時はローカルのまま表示
+        setImages(prev => [image, ...prev]);
+        toast({
+          title: "ストレージ保存エラー",
+          description: "画像は生成されましたが、クラウド保存に失敗しました",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      // エラー時もローカル表示は継続
+      setImages(prev => [image, ...prev]);
+      console.error('Storage save error:', error);
+    }
+
+    setActiveTab("gallery");
   };
 
   const handleToggleLike = (id: string) => {
