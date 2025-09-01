@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { ImagePlus, Shuffle, Wand2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
-import { imageGenerationService } from "@/plugins/sugoude/bananano/services/image-generation.service";
+import { ImageGenerationService } from "@/plugins/sugoude/bananano/services/image-generation.service";
 
 interface GeneratedImage {
   id: string;
@@ -58,7 +58,7 @@ export const BanananoEditMix = ({ onImageGenerated }: Props) => {
       if (imageFile1) images.push(await fileToBase64(imageFile1));
       if (mode === "mix" && imageFile2) images.push(await fileToBase64(imageFile2));
 
-      const res = await imageGenerationService.generateImage({
+      const res = await ImageGenerationService.generateImage({
         prompt: instruction,
         images,
         mode: mode === "edit" ? "image-edit" : "style-transfer",
@@ -182,16 +182,14 @@ export const BanananoEditMix = ({ onImageGenerated }: Props) => {
           <div className="space-y-2">
             <div className="text-xs text-muted-foreground">品質</div>
             <div className="flex flex-wrap gap-2">
-              {QUALITY_PRESETS.map((q) => (
-                <Badge
-                  key={q}
-                  onClick={() => setQuality(q)}
-                  variant={quality === q ? "default" : "secondary"}
-                  className={`cursor-pointer ${quality === q ? "bg-accent text-accent-foreground" : "glass-card"}`}
-                >
-                  {q}
-                </Badge>
-              ))}
+              <Badge
+                key={quality}
+                onClick={() => setQuality(quality)}
+                variant="default"
+                className="cursor-pointer bg-accent text-accent-foreground"
+              >
+                {quality}
+              </Badge>
             </div>
           </div>
         </div>
