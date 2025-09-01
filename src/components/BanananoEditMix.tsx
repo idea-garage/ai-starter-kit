@@ -18,6 +18,8 @@ interface GeneratedImage {
 
 interface Props {
   onImageGenerated: (image: GeneratedImage) => void;
+  remixImageUrl?: string | null;
+  onClearRemixImage?: () => void;
 }
 
 type Mode = "edit" | "mix";
@@ -25,7 +27,7 @@ type Mode = "edit" | "mix";
 const AR_PRESETS = ["1:1", "16:9", "9:16"] as const;
 const QUALITY_PRESETS = ["標準", "高品質", "超高品質"] as const;
 
-export const BanananoEditMix = ({ onImageGenerated }: Props) => {
+export const BanananoEditMix = ({ onImageGenerated, remixImageUrl, onClearRemixImage }: Props) => {
   const { toast } = useToast();
   const [mode, setMode] = useState<Mode>("edit");
   const [instruction, setInstruction] = useState("");
@@ -37,9 +39,9 @@ export const BanananoEditMix = ({ onImageGenerated }: Props) => {
 
   const canGenerate = useMemo(() => {
     if (!instruction.trim()) return false;
-    if (mode === "edit") return !!imageFile1;
-    return !!imageFile1 && !!imageFile2;
-  }, [instruction, imageFile1, imageFile2, mode]);
+    if (mode === "edit") return !!imageFile1 || !!remixImageUrl;
+    return (!!imageFile1 || !!remixImageUrl) && !!imageFile2;
+  }, [instruction, imageFile1, imageFile2, mode, remixImageUrl]);
 
   const fileToBase64 = useCallback(async (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -55,8 +57,17 @@ export const BanananoEditMix = ({ onImageGenerated }: Props) => {
     setIsGenerating(true);
     try {
       const images: string[] = [];
-      if (imageFile1) images.push(await fileToBase64(imageFile1));
-      if (mode === "mix" && imageFile2) images.push(await fileToBase64(imageFile2));
+      
+      // リミックス画像を優先、なければアップロードした画像を使用
+      if (remixImageUrl) {
+        images.push(remixImageUrl);
+      } else if (imageFile1) {
+        images.push(await fileToBase64(imageFile1));
+      }
+      
+      if (mode === "mix" && imageFile2) {
+        images.push(await fileToBase64(imageFile2));
+      }
 
       const res = await ImageGenerationService.generateImage({
         prompt: instruction,
@@ -127,6 +138,26 @@ export const BanananoEditMix = ({ onImageGenerated }: Props) => {
           </button>
         </div>
 
+        {/* リミックス画像表示 */}
+        {remixImageUrl && (
+          <div className="space-y-2">
+            <div className="text-xs text-muted-foreground">リミックス画像</div>
+            <div className="relative glass-card border-accent/30 rounded-lg p-2">
+              <img 
+                src={remixImageUrl} 
+                alt="リミックス画像" 
+                className="w-20 h-20 object-cover rounded-lg"
+              />
+              <button
+                onClick={onClearRemixImage}
+                className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs hover:bg-red-600 transition-colors"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* 画像アップロード */}
         <div className="space-y-3">
           <div className="flex items-center gap-2 p-2 glass-card border-accent/30 rounded-lg">
@@ -137,6 +168,7 @@ export const BanananoEditMix = ({ onImageGenerated }: Props) => {
               onChange={(e) => setImageFile1(e.target.files?.[0] || null)}
               className="text-xs"
             />
+            {imageFile1 && <span className="text-xs text-muted-foreground">{imageFile1.name}</span>}
           </div>
 
           {mode === "mix" && (
@@ -148,6 +180,7 @@ export const BanananoEditMix = ({ onImageGenerated }: Props) => {
                 onChange={(e) => setImageFile2(e.target.files?.[0] || null)}
                 className="text-xs"
               />
+              {imageFile2 && <span className="text-xs text-muted-foreground">{imageFile2.name}</span>}
             </div>
           )}
         </div>

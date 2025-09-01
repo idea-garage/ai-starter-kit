@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ImageGenerator } from "./ImageGenerator";
@@ -26,6 +26,33 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
   const [remixImage, setRemixImage] = useState<GeneratedImage | null>(null);
   const [activeTab, setActiveTab] = useState("generate");
   const [generatorMode, setGeneratorMode] = useState<"standard" | "bananano">("standard");
+  const [remixImageData, setRemixImageData] = useState<string | null>(null);
+
+  // ローカルストレージから画像データを復元
+  useEffect(() => {
+    const savedImages = localStorage.getItem('artfulai_images');
+    if (savedImages) {
+      try {
+        const parsedImages = JSON.parse(savedImages).map((img: any) => ({
+          ...img,
+          timestamp: new Date(img.timestamp)
+        }));
+        setImages(parsedImages);
+      } catch (error) {
+        console.error('Failed to load saved images:', error);
+      }
+    }
+
+    const savedRemixImage = localStorage.getItem('artfulai_remix_image');
+    if (savedRemixImage) {
+      setRemixImageData(savedRemixImage);
+    }
+  }, []);
+
+  // 画像データをローカルストレージに保存
+  useEffect(() => {
+    localStorage.setItem('artfulai_images', JSON.stringify(images));
+  }, [images]);
 
   const handleImageGenerated = (image: GeneratedImage) => {
     setImages(prev => [image, ...prev]);
@@ -39,7 +66,13 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
   };
 
   const handleRemixImage = (image: GeneratedImage) => {
-    setRemixImage(image);
+    // リミックス画像をローカルストレージに保存
+    localStorage.setItem('artfulai_remix_image', image.url);
+    setRemixImageData(image.url);
+    
+    // banananoタブに切り替え
+    setGeneratorMode("bananano");
+    setActiveTab("generate");
   };
 
   const handleToggleVisibility = (id: string) => {
@@ -58,6 +91,11 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
   const handleRemixComplete = (newImage: GeneratedImage) => {
     setImages(prev => [newImage, ...prev]);
     setRemixImage(null);
+  };
+
+  const clearRemixImage = () => {
+    localStorage.removeItem('artfulai_remix_image');
+    setRemixImageData(null);
   };
 
   return (
@@ -139,7 +177,11 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
               {generatorMode === "standard" ? (
                 <ImageGenerator onImageGenerated={handleImageGenerated} />
               ) : (
-                <BanananoEditMix onImageGenerated={handleImageGenerated} />
+                <BanananoEditMix 
+                  onImageGenerated={handleImageGenerated} 
+                  remixImageUrl={remixImageData}
+                  onClearRemixImage={clearRemixImage}
+                />
               )}
             </div>
           </TabsContent>
