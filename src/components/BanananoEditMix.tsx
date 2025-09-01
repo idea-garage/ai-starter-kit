@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { ImagePlus, Shuffle, Wand2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
-import imageGenerationService from "@/plugins/sugoude/bananano/services/image-generation.service";
+import { imageGenerationService } from "@/plugins/sugoude/bananano/services/image-generation.service";
 
 interface GeneratedImage {
   id: string;
@@ -61,27 +61,34 @@ export const BanananoEditMix = ({ onImageGenerated }: Props) => {
       const res = await imageGenerationService.generateImage({
         prompt: instruction,
         images,
-        mode: "image-edit",
+        mode: mode === "edit" ? "image-edit" : "style-transfer",
         aspectRatio,
         quality,
         generateImage: true,
         enablePromptEnhancement: true,
-      } as any);
+      });
 
       if (!res.success) throw new Error(res.error || "生成に失敗しました");
-      const url = res.generatedImage || "";
-      if (!url) throw new Error("画像URLが取得できませんでした");
+      
+      // 実際のSupabase Edge Functionからの応答を処理
+      if (res.generatedImage) {
+        // Base64画像データの場合
+        const url = res.generatedImage;
+        onImageGenerated({
+          id: Date.now().toString(),
+          url: url.startsWith('data:') ? url : `data:image/jpeg;base64,${url}`,
+          prompt: instruction,
+          timestamp: new Date(),
+          isLiked: false,
+          visibility: "private",
+        });
+        toast({ title: "画像が生成されました" });
+      } else {
+        throw new Error("画像データが取得できませんでした");
+      }
 
-      onImageGenerated({
-        id: Date.now().toString(),
-        url,
-        prompt: instruction,
-        timestamp: new Date(),
-        isLiked: false,
-        visibility: "private",
-      });
-      toast({ title: "画像が生成されました" });
-      // keep inputs for連続作業
+      // 連続作業のため入力は保持
+      setInstruction("");
     } catch (e) {
       const msg = e instanceof Error ? e.message : "未知のエラー";
       toast({ title: "エラー", description: msg, variant: "destructive" });
