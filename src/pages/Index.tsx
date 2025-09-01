@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { AuthPage } from "@/components/AuthPage";
 import { MainApp } from "@/components/MainApp";
 import AuthService from "@/plugins/sugoude/bananano/services/auth.service";
+import { Banana } from "lucide-react";
 import type { User } from '@supabase/supabase-js';
 
 const Index = () => {
