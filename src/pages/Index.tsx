@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { AuthPage } from "@/components/AuthPage";
 import { AppPage } from "@/pages/AppPage";
 import AuthService from "@/plugins/sugoude/bananano/services/auth.service";
+import { useToast } from "@/components/ui/use-toast";
 import { Banana } from "lucide-react";
 import type { User } from '@supabase/supabase-js';
 
 const Index = () => {
+  const { toast } = useToast();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -38,6 +40,10 @@ const Index = () => {
     await AuthService.signOut();
     setIsAuthenticated(false);
     setUser(null);
+    toast({
+      title: "ログアウトしました",
+      description: "またお越しください",
+    });
   };
 
   if (isLoading) {
