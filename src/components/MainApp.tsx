@@ -33,77 +33,62 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
   const [generatorMode, setGeneratorMode] = useState<"standard" | "bananano">("standard");
   const [remixImageData, setRemixImageData] = useState<string | null>(null);
 
-  // ローカルストレージから画像データを復元
+  // Supabaseストレージから画像データを復元
   useEffect(() => {
-    const savedImages = localStorage.getItem('artfulai_images');
-    if (savedImages) {
+    const loadUserImages = async () => {
+      if (!user) return;
+
       try {
-        const parsedImages = JSON.parse(savedImages).map((img: any) => ({
-          ...img,
-          timestamp: new Date(img.timestamp)
-        }));
-        setImages(parsedImages);
+        const result = await StorageService.getUserImageMetadata(user.id);
+        if (result.success && result.images) {
+          setImages(result.images);
+        } else {
+          console.error('Failed to load images from Supabase:', result.error);
+          // フォールバック: ローカルストレージから読み込み
+          const savedImages = localStorage.getItem('artfulai_images');
+          if (savedImages) {
+            try {
+              const parsedImages = JSON.parse(savedImages).map((img: any) => ({
+                ...img,
+                timestamp: new Date(img.timestamp)
+              }));
+              setImages(parsedImages);
+            } catch (error) {
+              console.error('Failed to load saved images:', error);
+            }
+          }
+        }
       } catch (error) {
-        console.error('Failed to load saved images:', error);
+        console.error('Error loading user images:', error);
       }
-    }
+    };
+
+    loadUserImages();
 
     const savedRemixImage = localStorage.getItem('artfulai_remix_image');
     if (savedRemixImage) {
       setRemixImageData(savedRemixImage);
     }
-  }, []);
+  }, [user]);
 
-  // 画像データをローカルストレージに保存（容量制限対応）
+  // ローカルストレージへのバックアップ保存（軽量化）
   useEffect(() => {
+    if (!user || images.length === 0) return;
+    
     try {
-      const dataToSave = JSON.stringify(images);
-      
-      // データサイズをチェック（5MB制限）
-      const sizeInMB = new Blob([dataToSave]).size / (1024 * 1024);
-      
-      if (sizeInMB > 5) {
-        // 古い画像を削除して容量を確保
-        const reducedImages = images.slice(0, Math.floor(images.length / 2));
-        localStorage.setItem('artfulai_images', JSON.stringify(reducedImages));
-        setImages(reducedImages);
-        
-        toast({
-          title: "ストレージ容量の制限",
-          description: "古い画像を削除して容量を確保しました",
-        });
-      } else {
-        localStorage.setItem('artfulai_images', dataToSave);
-      }
+      // メタデータのみ保存（URLは除外してサイズ削減）
+      const lightweightData = images.slice(0, 50).map(img => ({
+        id: img.id,
+        prompt: img.prompt.substring(0, 100), // プロンプトも短縮
+        timestamp: img.timestamp,
+        isLiked: img.isLiked,
+        visibility: img.visibility
+      }));
+      localStorage.setItem('artfulai_images_backup', JSON.stringify(lightweightData));
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'QuotaExceededError') {
-        // 容量超過時は古い画像を削除
-        const reducedImages = images.slice(0, Math.max(1, Math.floor(images.length * 0.3)));
-        try {
-          localStorage.setItem('artfulai_images', JSON.stringify(reducedImages));
-          setImages(reducedImages);
-          
-          toast({
-            title: "ストレージ容量が不足しています",
-            description: "古い画像を削除しました。重要な画像はダウンロードしてください。",
-            variant: "destructive",
-          });
-        } catch (secondError) {
-          // それでも失敗する場合はローカルストレージをクリア
-          localStorage.removeItem('artfulai_images');
-          setImages([]);
-          
-          toast({
-            title: "ストレージをリセットしました",
-            description: "容量不足のため、すべての画像履歴を削除しました",
-            variant: "destructive",
-          });
-        }
-      } else {
-        console.error('Failed to save images to localStorage:', error);
-      }
+      console.error('Failed to save backup to localStorage:', error);
     }
-  }, [images]);
+  }, [images, user]);
 
   const handleImageGenerated = async (image: GeneratedImage) => {
     if (!user) return;
@@ -211,8 +196,9 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
                 <h1 className="text-2xl font-bold gradient-text">ArtfulAI</h1>
               </div>
               
-              {/* Navigation Tabs */}
-              <TabsList className="glass-card p-1 grid grid-cols-3 w-80">
+              <div className="flex items-center gap-4">
+                {/* Navigation Tabs */}
+                <TabsList className="glass-card p-1 grid grid-cols-3 w-80">
                 <TabsTrigger value="generate" className="flex items-center gap-2">
                   <Wand2 className="w-4 h-4" />
                   生成
@@ -232,9 +218,15 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
                   <span>{images.length}</span>
                   <span>作品</span>
                 </div>
-                <Button variant="ghost" size="icon" onClick={onLogout}>
+                {user && (
+                  <span className="text-sm text-muted-foreground">
+                    {user.email}
+                  </span>
+                )}
+                <Button variant="ghost" size="icon" onClick={onLogout} title="ログアウト">
                   <LogOut className="w-4 h-4" />
                 </Button>
+              </div>
               </div>
             </div>
           </div>

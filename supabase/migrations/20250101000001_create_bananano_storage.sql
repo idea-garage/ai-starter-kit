@@ -1,8 +1,8 @@
 -- Create bananano storage bucket
 INSERT INTO storage.buckets (id, name, public) VALUES ('bananano', 'bananano', true);
 
--- Create generated_images table
-CREATE TABLE IF NOT EXISTS generated_images (
+-- Create bananano_generation table
+CREATE TABLE IF NOT EXISTS bananano_generation (
   id TEXT PRIMARY KEY,
   user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
   url TEXT NOT NULL,
@@ -14,30 +14,30 @@ CREATE TABLE IF NOT EXISTS generated_images (
 );
 
 -- Create indexes
-CREATE INDEX IF NOT EXISTS idx_generated_images_user_id ON generated_images(user_id);
-CREATE INDEX IF NOT EXISTS idx_generated_images_created_at ON generated_images(created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_generated_images_visibility ON generated_images(visibility);
+CREATE INDEX IF NOT EXISTS idx_bananano_generation_user_id ON bananano_generation(user_id);
+CREATE INDEX IF NOT EXISTS idx_bananano_generation_created_at ON bananano_generation(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_bananano_generation_visibility ON bananano_generation(visibility);
 
 -- Enable RLS
-ALTER TABLE generated_images ENABLE ROW LEVEL SECURITY;
+ALTER TABLE bananano_generation ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies
-CREATE POLICY "Users can view their own images" ON generated_images
+CREATE POLICY "Users can view their own images" ON bananano_generation
   FOR SELECT USING (auth.uid() = user_id);
 
-CREATE POLICY "Users can insert their own images" ON generated_images
+CREATE POLICY "Users can insert their own images" ON bananano_generation
   FOR INSERT WITH CHECK (auth.uid() = user_id);
 
-CREATE POLICY "Users can update their own images" ON generated_images
+CREATE POLICY "Users can update their own images" ON bananano_generation
   FOR UPDATE USING (auth.uid() = user_id);
 
-CREATE POLICY "Users can delete their own images" ON generated_images
+CREATE POLICY "Users can delete their own images" ON bananano_generation
   FOR DELETE USING (auth.uid() = user_id);
 
-CREATE POLICY "Public images are viewable by everyone" ON generated_images
+CREATE POLICY "Public images are viewable by everyone" ON bananano_generation
   FOR SELECT USING (visibility = 'public');
 
-CREATE POLICY "Community images are viewable by authenticated users" ON generated_images
+CREATE POLICY "Community images are viewable by authenticated users" ON bananano_generation
   FOR SELECT USING (visibility = 'community' AND auth.role() = 'authenticated');
 
 -- Storage policies

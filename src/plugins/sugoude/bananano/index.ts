@@ -50,7 +50,9 @@ export const BanananoPlugin: Plugin = {
     ]
   },
   services: {
-    imageGeneration: './services/image-generation.service.ts'
+    imageGeneration: './services/image-generation.service.ts',
+    auth: './services/auth.service.ts',
+    storage: './services/storage.service.ts'
   },
   types: {
     universalTool: './types/universal-tool.ts',

@@ -141,7 +141,7 @@ export class StorageService {
   static async saveImageMetadata(imageData: GeneratedImageData): Promise<{ success: boolean; error?: string }> {
     try {
       const { error } = await supabase
-        .from('generated_images')
+        .from('bananano_generation')
         .insert({
           id: imageData.id,
           user_id: imageData.userId,
@@ -174,7 +174,7 @@ export class StorageService {
   static async getUserImageMetadata(userId: string): Promise<{ success: boolean; images?: GeneratedImageData[]; error?: string }> {
     try {
       const { data, error } = await supabase
-        .from('generated_images')
+        .from('bananano_generation')
         .select('*')
         .eq('user_id', userId)
         .order('created_at', { ascending: false });
