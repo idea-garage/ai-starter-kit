@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Wand2, Download, Heart, Share2, Sparkles, ImagePlus, Settings2, ChevronDown, ChevronRight } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { ImageGenerationService } from "@/plugins/sugoude/bananano/services/image-generation.service";
 
 interface GeneratedImage {
   id: string;
@@ -120,26 +121,49 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
 
     setIsGenerating(true);
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 3000));
-    
-    const newImage: GeneratedImage = {
-      id: Date.now().toString(),
-      url: mockImages[Math.floor(Math.random() * mockImages.length)],
-      prompt,
-      timestamp: new Date(),
-      isLiked: false,
-      visibility: "private", // Default to private
-    };
+    try {
+      // 実際のimage-generation.service.ts経由で呼び出し
+      const res = await ImageGenerationService.generateGeneralImage(
+        prompt,
+        selectedStyle || "自然",
+        selectedQuality || "標準",
+        selectedAspectRatio || "1:1"
+      );
 
-    onImageGenerated(newImage);
-    setIsGenerating(false);
-    setPrompt("");
-    
-    toast({
-      title: "画像が生成されました！",
-      description: "あなたの作品が完成しました",
-    });
+      if (!res.success) {
+        throw new Error(res.error || "生成に失敗しました");
+      }
+
+      if (!res.generatedImage) {
+        throw new Error("画像データが取得できませんでした");
+      }
+
+      const newImage: GeneratedImage = {
+        id: Date.now().toString(),
+        url: res.generatedImage.startsWith('data:') ? res.generatedImage : `data:image/jpeg;base64,${res.generatedImage}`,
+        prompt,
+        timestamp: new Date(),
+        isLiked: false,
+        visibility: "private",
+      };
+
+      onImageGenerated(newImage);
+      setPrompt("");
+      
+      toast({
+        title: "画像が生成されました！",
+        description: "あなたの作品が完成しました",
+      });
+    } catch (error) {
+      console.error('Image generation error:', error);
+      toast({
+        title: "エラーが発生しました",
+        description: error instanceof Error ? error.message : "画像生成に失敗しました",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (

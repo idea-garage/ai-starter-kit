@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Wand2, Sparkles } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
-import imageGenerationService from "@/plugins/sugoude/bananano/services/image-generation.service";
+import { ImageGenerationService } from "@/plugins/sugoude/bananano/services/image-generation.service";
 
 interface GeneratedImage {
   id: string;
@@ -43,7 +43,7 @@ export const BanananoText2Image = ({ onImageGenerated }: Props) => {
 
     try {
       // image-generation.service.ts を経由
-      const res = await imageGenerationService.generateGeneralImage(
+      const res = await ImageGenerationService.generateGeneralImage(
         prompt,
         style || "自然",
         quality || "標準",
