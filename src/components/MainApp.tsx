@@ -6,6 +6,7 @@ import { BanananoEditMix } from "./BanananoEditMix.tsx";
 import { ImageGallery } from "./ImageGallery";
 import { PublicGallery } from "./PublicGallery";
 import { RemixDialog } from "./RemixDialog";
+import { useToast } from "@/components/ui/use-toast";
 import { Banana, LogOut, Image, Wand2, Shuffle, Users } from "lucide-react";
 
 interface GeneratedImage {
@@ -22,6 +23,7 @@ interface MainAppProps {
 }
 
 export const MainApp = ({ onLogout }: MainAppProps) => {
+  const { toast } = useToast();
   const [images, setImages] = useState<GeneratedImage[]>([]);
   const [remixImage, setRemixImage] = useState<GeneratedImage | null>(null);
   const [activeTab, setActiveTab] = useState("generate");
@@ -49,9 +51,55 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
     }
   }, []);
 
-  // 画像データをローカルストレージに保存
+  // 画像データをローカルストレージに保存（容量制限対応）
   useEffect(() => {
-    localStorage.setItem('artfulai_images', JSON.stringify(images));
+    try {
+      const dataToSave = JSON.stringify(images);
+      
+      // データサイズをチェック（5MB制限）
+      const sizeInMB = new Blob([dataToSave]).size / (1024 * 1024);
+      
+      if (sizeInMB > 5) {
+        // 古い画像を削除して容量を確保
+        const reducedImages = images.slice(0, Math.floor(images.length / 2));
+        localStorage.setItem('artfulai_images', JSON.stringify(reducedImages));
+        setImages(reducedImages);
+        
+        toast({
+          title: "ストレージ容量の制限",
+          description: "古い画像を削除して容量を確保しました",
+        });
+      } else {
+        localStorage.setItem('artfulai_images', dataToSave);
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+        // 容量超過時は古い画像を削除
+        const reducedImages = images.slice(0, Math.max(1, Math.floor(images.length * 0.3)));
+        try {
+          localStorage.setItem('artfulai_images', JSON.stringify(reducedImages));
+          setImages(reducedImages);
+          
+          toast({
+            title: "ストレージ容量が不足しています",
+            description: "古い画像を削除しました。重要な画像はダウンロードしてください。",
+            variant: "destructive",
+          });
+        } catch (secondError) {
+          // それでも失敗する場合はローカルストレージをクリア
+          localStorage.removeItem('artfulai_images');
+          setImages([]);
+          
+          toast({
+            title: "ストレージをリセットしました",
+            description: "容量不足のため、すべての画像履歴を削除しました",
+            variant: "destructive",
+          });
+        }
+      } else {
+        console.error('Failed to save images to localStorage:', error);
+      }
+    }
   }, [images]);
 
   const handleImageGenerated = (image: GeneratedImage) => {
@@ -96,6 +144,19 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
   const clearRemixImage = () => {
     localStorage.removeItem('artfulai_remix_image');
     setRemixImageData(null);
+  };
+
+  const clearOldImages = () => {
+    try {
+      localStorage.removeItem('artfulai_images');
+      setImages([]);
+      toast({
+        title: "画像履歴をクリアしました",
+        description: "ストレージ容量を確保するため、すべての画像履歴を削除しました",
+      });
+    } catch (error) {
+      console.error('Failed to clear images:', error);
+    }
   };
 
   return (
@@ -192,6 +253,7 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
               onToggleLike={handleToggleLike}
               onRemixImage={handleRemixImage}
               onToggleVisibility={handleToggleVisibility}
+              onClearAllImages={clearOldImages}
             />
           </TabsContent>
 

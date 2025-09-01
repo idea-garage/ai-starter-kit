@@ -21,9 +21,10 @@ interface ImageGalleryProps {
   onRemixImage: (image: GeneratedImage) => void;
   onToggleVisibility?: (id: string) => void;
   onDeleteImage?: (id: string) => void;
+  onClearAllImages?: () => void;
 }
 
-export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisibility, onDeleteImage }: ImageGalleryProps) => {
+export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisibility, onDeleteImage, onClearAllImages }: ImageGalleryProps) => {
   const [hoveredImage, setHoveredImage] = useState<string | null>(null);
   const [showLikedOnly, setShowLikedOnly] = useState(false);
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
@@ -146,6 +147,17 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
             <Filter className="w-4 h-4 mr-2" />
             {showLikedOnly ? "全て表示" : "お気に入りのみ"}
           </Button>
+          {onClearAllImages && images.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onClearAllImages}
+              className="glass-card text-red-500 hover:text-red-600 border-red-500/30 hover:border-red-500/50"
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              履歴クリア
+            </Button>
+          )}
           <Badge variant="secondary" className="glass-card">
             {showLikedOnly ? `${filteredImages.length} / ` : ""}{images.length} 枚
           </Badge>
