@@ -22,11 +22,7 @@ interface ImageGeneratorProps {
 }
 
 export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
-  const [prompt, setPrompt] = useState(() => {
-    // Restore prompt from localStorage on component mount
-    const savedPrompt = localStorage.getItem('artfulai_prompt');
-    return savedPrompt || "";
-  });
+  const [prompt, setPrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [currentSampleIndex, setCurrentSampleIndex] = useState(0);
   const [showStyles, setShowStyles] = useState(false);
@@ -69,13 +65,7 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
     return () => clearInterval(interval);
   }, [samplePrompts.length]);
 
-  // Check localStorage and minimize inspiration if user has input
-  useEffect(() => {
-    const savedPrompt = localStorage.getItem('artfulai_prompt');
-    if (savedPrompt && savedPrompt.trim()) {
-      setShowInspiration(false);
-    }
-  }, []);
+
 
   const handleSampleClick = () => {
     setPrompt(samplePrompts[currentSampleIndex]);
