@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ImageGenerator } from "./ImageGenerator";
-import { BanananoText2Image } from "./BanananoText2Image.tsx";
+import { BanananoEditMix } from "./BanananoEditMix.tsx";
 import { ImageGallery } from "./ImageGallery";
 import { PublicGallery } from "./PublicGallery";
 import { RemixDialog } from "./RemixDialog";
@@ -139,7 +139,7 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
               {generatorMode === "standard" ? (
                 <ImageGenerator onImageGenerated={handleImageGenerated} />
               ) : (
-                <BanananoText2Image onImageGenerated={handleImageGenerated} />
+                <BanananoEditMix onImageGenerated={handleImageGenerated} />
               )}
             </div>
           </TabsContent>
