@@ -32,12 +32,43 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
 
   const filteredImages = showLikedOnly ? images.filter(img => img.isLiked) : images;
 
-  const handleDownload = (image: GeneratedImage) => {
-    // Mock download functionality
-    toast({
-      title: "ダウンロードを開始しました",
-      description: "画像をダウンロード中です",
-    });
+  const handleDownload = async (image: GeneratedImage) => {
+    try {
+      // Base64画像の場合はそのまま使用、URLの場合はfetchして変換
+      let imageData: string;
+      
+      if (image.url.startsWith('data:')) {
+        imageData = image.url;
+      } else {
+        const response = await fetch(image.url);
+        const blob = await response.blob();
+        imageData = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.readAsDataURL(blob);
+        });
+      }
+      
+      // ダウンロードリンクを作成
+      const link = document.createElement('a');
+      link.href = imageData;
+      link.download = `artfulai-${image.id}-${Date.now()}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      toast({
+        title: "ダウンロード完了",
+        description: "画像をダウンロードしました",
+      });
+    } catch (error) {
+      console.error('Download error:', error);
+      toast({
+        title: "ダウンロードエラー",
+        description: "画像のダウンロードに失敗しました",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleShare = (image: GeneratedImage) => {

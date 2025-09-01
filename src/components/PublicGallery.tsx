@@ -168,11 +168,43 @@ export const PublicGallery = ({ onRemixImage }: PublicGalleryProps) => {
     ));
   };
 
-  const handleDownload = (image: PublicImage) => {
-    toast({
-      title: "ダウンロードを開始しました",
-      description: `${image.author.name}さんの作品をダウンロード中`,
-    });
+  const handleDownload = async (image: PublicImage) => {
+    try {
+      // Base64画像の場合はそのまま使用、URLの場合はfetchして変換
+      let imageData: string;
+      
+      if (image.url.startsWith('data:')) {
+        imageData = image.url;
+      } else {
+        const response = await fetch(image.url);
+        const blob = await response.blob();
+        imageData = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.readAsDataURL(blob);
+        });
+      }
+      
+      // ダウンロードリンクを作成
+      const link = document.createElement('a');
+      link.href = imageData;
+      link.download = `artfulai-${image.author.name}-${image.id}-${Date.now()}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      toast({
+        title: "ダウンロード完了",
+        description: `${image.author.name}さんの作品をダウンロードしました`,
+      });
+    } catch (error) {
+      console.error('Download error:', error);
+      toast({
+        title: "ダウンロードエラー",
+        description: "画像のダウンロードに失敗しました",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleShare = (image: PublicImage) => {
