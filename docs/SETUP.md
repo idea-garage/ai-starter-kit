@@ -205,23 +205,25 @@ npx supabase functions logs gemini-image-generator
 
 ### 7-2. Cloudflare Pagesでのデプロイ
 1. [Cloudflare Pages](https://pages.cloudflare.com)にアクセス
-2. 「Connect to Git」をクリック
-3. GitHubアカウントを連携
-4. 作成したリポジトリを選択
-5. 以下の設定を行う：
-   - **Framework preset**: Vite
+2.サイドバーのコンピューティング（Workers）を選択
+3.作成 > Pages を選択（Workersではなく）
+  既存の Git リポジトリをインポートする > 始める
+4. GitHubアカウントを連携
+5. 作成したリポジトリを選択 > セットアップの開始
+6. 以下の設定：
+   - **Framework preset**: React/Vite（以下が自動設定される）
    - **Build command**: `npm run build`
    - **Build output directory**: `dist`
 
-### 7-3. 環境変数の設定
+### 7-3. シークレットの設定
 Cloudflare Pagesのダッシュボードで以下を設定：
 
-1. 「Settings」> 「Environment Variables」を開く
+1. 「Settings」> 「変数とシークレット」を開く
 2. 以下の環境変数を追加：
    - `VITE_SUPABASE_URL`: SupabaseプロジェクトのURL
    - `VITE_SUPABASE_PUBLISHABLE_KEY`: Supabaseの公開キー
 
-### 7-4. デプロイの実行
+### 7-4. デプロイの実行（シークレット設定後）
 1. 「Deployments」タブで「Retry deployment」をクリック
 2. デプロイが完了するまで待機
 3. 生成されたURLでアプリケーションにアクセス

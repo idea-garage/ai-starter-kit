@@ -5,7 +5,7 @@
 export const APP_CONFIG = {
   // デモモード設定
   DEMO_MODE: {
-    ENABLED: true, // デモモードの有効/無効
+    ENABLED: false, // デモモードの有効/無効
     DEFAULT_ROUTE: '/demo', // デモモードのデフォルトルート
     SHOW_DEMO_BANNER: true, // デモバナーの表示/非表示
     DEMO_BANNER_TEXT: 'デモモード - 実際のAPIは使用されません'

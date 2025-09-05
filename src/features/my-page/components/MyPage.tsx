@@ -11,25 +11,33 @@ import { Badge } from '@/features/shared/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
-// ユーザープロフィール型定義
+// ユーザープロフィール型定義（実際のDBスキーマに合わせて修正）
 interface UserProfile {
   id: string;
-  display_name: string | null;
-  avatar_url: string | null;
-  bio: string | null;
-  website_url: string | null;
-  location: string | null;
+  display_name: string;
+  avatar_url: string;
+  bio: string;
+  username: string;
+  is_engineer: boolean;
+  engineer_profile_completed: boolean;
+  total_developer_points: number;
+  sns_links: any;
+  ai_profile_generated_at: string;
   created_at: string;
   updated_at: string;
 }
 
-// ユーザー設定型定義
+// ユーザー設定型定義（実際のDBスキーマに合わせて修正）
 interface UserSettings {
   id: string;
-  email: string | null;
-  email_notifications: boolean;
-  theme_preference: 'light' | 'dark' | 'auto';
-  language: string;
+  email: string;
+  email_notification: string;
+  marketing_emails: boolean;
+  theme_preference: string;
+  language_preference: string;
+  display_currency: string;
+  onboarding_completed: boolean;
+  is_app_admin: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -90,8 +98,7 @@ export const MyPage: React.FC = () => {
         .update({
           display_name: profile.display_name,
           bio: profile.bio,
-          website_url: profile.website_url,
-          location: profile.location,
+          username: profile.username,
           updated_at: new Date().toISOString()
         })
         .eq('id', profile.id);
@@ -123,9 +130,10 @@ export const MyPage: React.FC = () => {
       const { error } = await supabase
         .from('user_settings')
         .update({
-          email_notifications: settings.email_notifications,
+          email_notification: settings.email_notification,
+          marketing_emails: settings.marketing_emails,
           theme_preference: settings.theme_preference,
-          language: settings.language,
+          language_preference: settings.language_preference,
           updated_at: new Date().toISOString()
         })
         .eq('id', settings.id);
@@ -207,22 +215,12 @@ export const MyPage: React.FC = () => {
             </div>
 
             <div>
-              <Label htmlFor="website_url">ウェブサイト</Label>
+              <Label htmlFor="username">ユーザー名</Label>
               <Input
-                id="website_url"
-                value={profile.website_url || ''}
-                onChange={(e) => setProfile({ ...profile, website_url: e.target.value })}
-                placeholder="https://example.com"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="location">所在地</Label>
-              <Input
-                id="location"
-                value={profile.location || ''}
-                onChange={(e) => setProfile({ ...profile, location: e.target.value })}
-                placeholder="所在地を入力"
+                id="username"
+                value={profile.username || ''}
+                onChange={(e) => setProfile({ ...profile, username: e.target.value })}
+                placeholder="ユーザー名を入力"
               />
             </div>
 
@@ -241,10 +239,10 @@ export const MyPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <Label htmlFor="email_notifications">メール通知</Label>
               <Switch
-                id="email_notifications"
-                checked={settings.email_notifications}
+                id="marketing_emails"
+                checked={settings.marketing_emails}
                 onCheckedChange={(checked) => 
-                  setSettings({ ...settings, email_notifications: checked })
+                  setSettings({ ...settings, marketing_emails: checked })
                 }
               />
             </div>
@@ -253,7 +251,7 @@ export const MyPage: React.FC = () => {
               <Label htmlFor="theme_preference">テーマ</Label>
               <Select
                 value={settings.theme_preference}
-                onValueChange={(value: 'light' | 'dark' | 'auto') =>
+                onValueChange={(value) =>
                   setSettings({ ...settings, theme_preference: value })
                 }
               >
@@ -269,11 +267,11 @@ export const MyPage: React.FC = () => {
             </div>
 
             <div>
-              <Label htmlFor="language">言語</Label>
+              <Label htmlFor="language_preference">言語</Label>
               <Select
-                value={settings.language}
+                value={settings.language_preference}
                 onValueChange={(value) =>
-                  setSettings({ ...settings, language: value })
+                  setSettings({ ...settings, language_preference: value })
                 }
               >
                 <SelectTrigger>
