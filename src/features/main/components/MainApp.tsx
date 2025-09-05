@@ -7,8 +7,9 @@ import { ImageGallery } from "@/features/my-gallery/components/ImageGallery";
 import { PublicGallery } from "@/features/public-gallery/components/PublicGallery";
 import { MockGallery } from "@/features/public-gallery/components/MockGallery";
 import { RemixDialog } from "@/features/my-gallery/components/RemixDialog";
+import { MyPage } from "@/features/my-page/components/MyPage";
 import { useToast } from "@/features/shared/ui/use-toast";
-import { Banana, LogOut, Image, Wand2, Shuffle, Users } from "lucide-react";
+import { Banana, LogOut, Image, Wand2, Shuffle, Users, User as UserIcon } from "lucide-react";
 import { ImageService } from "@/plugins/gemini-images/services/image.service.ts";
 import { supabase } from "@/integrations/supabase/client";
 import { getAppName, getAppDescription, getGeminiImageModel } from "@/config/app";
@@ -240,7 +241,7 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
               
               {/* ナビゲーションタブ - デスクトップ用 */}
               <div className="hidden md:flex items-center gap-4">
-                <TabsList className="bg-gray-800/90 backdrop-blur-sm border border-gray-600/50 p-1 grid grid-cols-3 w-80">
+                <TabsList className="bg-gray-800/90 backdrop-blur-sm border border-gray-600/50 p-1 grid grid-cols-4 w-96">
                   <TabsTrigger value="generate" className="flex items-center gap-2">
                     <Wand2 className="w-4 h-4" />
                     生成
@@ -253,12 +254,16 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
                     <Users className="w-4 h-4" />
                     公開作品
                   </TabsTrigger>
+                  <TabsTrigger value="mypage" className="flex items-center gap-2">
+                    <UserIcon className="w-4 h-4" />
+                    マイページ
+                  </TabsTrigger>
                 </TabsList>
               </div>
               
               {/* モバイル用ナビゲーション - アイコンのみ */}
               <div className="md:hidden flex items-center gap-2">
-                <TabsList className="bg-gray-800/90 backdrop-blur-sm border border-gray-600/50 p-1 grid grid-cols-3 w-32">
+                <TabsList className="bg-gray-800/90 backdrop-blur-sm border border-gray-600/50 p-1 grid grid-cols-4 w-40">
                   <TabsTrigger value="generate" className="p-2">
                     <Wand2 className="w-4 h-4" />
                   </TabsTrigger>
@@ -267,6 +272,9 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
                   </TabsTrigger>
                   <TabsTrigger value="public" className="p-2">
                     <Users className="w-4 h-4" />
+                  </TabsTrigger>
+                  <TabsTrigger value="mypage" className="p-2">
+                    <UserIcon className="w-4 h-4" />
                   </TabsTrigger>
                 </TabsList>
               </div>
@@ -370,6 +378,10 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
               <PublicGallery onRemixImage={handleRemixImage} currentUserId={user?.id} />
               <MockGallery onRemixImage={handleRemixImage} />
             </div>
+          </TabsContent>
+
+          <TabsContent value="mypage">
+            <MyPage />
           </TabsContent>
         </main>
       </Tabs>
