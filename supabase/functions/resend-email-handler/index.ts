@@ -6,10 +6,8 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'supabase';
+import { getEnvironmentConfig, getEmailSettings } from './config.ts';
 import { 
-  getEnvironmentConfig, 
-  getTableName, 
-  getEmailSettings, 
   beforeEmailSend, 
   afterEmailSend, 
   handleEmailError 
@@ -77,9 +75,8 @@ async function getUserEmailSettings(userId: string): Promise<{
   replyTo?: string;
 }> {
   try {
-    const tableName = getTableName('user_settings');
     const { data: userSettings, error } = await supabase
-      .from(tableName)
+      .from('user_settings')
       .select('email_from_name, email_from_domain, email_reply_to')
       .eq('id', userId)
       .single();
@@ -218,13 +215,13 @@ serve(async (req) => {
         );
       }
       
-      // 開発環境でスキップされた場合
+      // テスト環境でスキップされた場合
       return new Response(
         JSON.stringify({
           success: true,
-          messageId: 'dev-skipped',
+          messageId: 'test-skipped',
           recipient: recipientEmail,
-          message: '開発環境: メール送信をスキップしました'
+          message: 'テスト環境: メール送信をスキップしました'
         }),
         { 
           status: 200,

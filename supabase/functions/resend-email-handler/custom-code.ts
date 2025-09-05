@@ -1,130 +1,9 @@
 /**
  * Resend Email Handler カスタムコード
- * 開発環境に応じたロジックとテーブル名の動的変更
+ * シンプルな環境管理とカスタムロジック
  */
 
-// 環境設定型定義
-export interface EnvironmentConfig {
-  environment: 'development' | 'staging' | 'production';
-  tablePrefix: string;
-  emailSettings: {
-    defaultFromName: string;
-    defaultFromDomain: string;
-    defaultReplyTo: string;
-  };
-  features: {
-    enableEmailLogging: boolean;
-    enableEmailStats: boolean;
-    enableRetryMechanism: boolean;
-    enableRateLimiting: boolean;
-  };
-}
-
-// 環境設定を取得
-export function getEnvironmentConfig(): EnvironmentConfig {
-  const env = Deno.env.get('ENVIRONMENT') || 'development';
-  
-  switch (env) {
-    case 'production':
-      return {
-        environment: 'production',
-        tablePrefix: '',
-        emailSettings: {
-          defaultFromName: 'Bananano',
-          defaultFromDomain: 'noreply@bananano.com',
-          defaultReplyTo: 'support@bananano.com'
-        },
-        features: {
-          enableEmailLogging: true,
-          enableEmailStats: true,
-          enableRetryMechanism: true,
-          enableRateLimiting: true
-        }
-      };
-    
-    case 'staging':
-      return {
-        environment: 'staging',
-        tablePrefix: 'staging_',
-        emailSettings: {
-          defaultFromName: 'Bananano Staging',
-          defaultFromDomain: 'noreply@staging.bananano.com',
-          defaultReplyTo: 'support@staging.bananano.com'
-        },
-        features: {
-          enableEmailLogging: true,
-          enableEmailStats: true,
-          enableRetryMechanism: false,
-          enableRateLimiting: false
-        }
-      };
-    
-    default: // development
-      return {
-        environment: 'development',
-        tablePrefix: 'dev_',
-        emailSettings: {
-          defaultFromName: 'Bananano Dev',
-          defaultFromDomain: 'noreply@dev.bananano.com',
-          defaultReplyTo: 'support@dev.bananano.com'
-        },
-        features: {
-          enableEmailLogging: false,
-          enableEmailStats: false,
-          enableRetryMechanism: false,
-          enableRateLimiting: false
-        }
-      };
-  }
-}
-
-// テーブル名を動的に生成
-export function getTableName(baseName: string): string {
-  const config = getEnvironmentConfig();
-  return `${config.tablePrefix}${baseName}`;
-}
-
-// 環境に応じたメール設定を取得
-export function getEmailSettings(userSettings: any, config: EnvironmentConfig) {
-  return {
-    fromName: userSettings?.email_from_name || config.emailSettings.defaultFromName,
-    fromDomain: userSettings?.email_from_domain || config.emailSettings.defaultFromDomain,
-    replyTo: userSettings?.email_reply_to || config.emailSettings.defaultReplyTo
-  };
-}
-
-// 開発環境でのメール送信制御
-export function shouldSendEmail(config: EnvironmentConfig): boolean {
-  // 開発環境では実際のメール送信をスキップする場合がある
-  if (config.environment === 'development') {
-    const skipEmail = Deno.env.get('SKIP_EMAIL_SENDING') === 'true';
-    return !skipEmail;
-  }
-  return true;
-}
-
-// 環境に応じたメール内容の調整
-export function adjustEmailContent(
-  subject: string, 
-  html: string, 
-  config: EnvironmentConfig
-): { subject: string; html: string } {
-  if (config.environment !== 'production') {
-    const envPrefix = `[${config.environment.toUpperCase()}] `;
-    return {
-      subject: `${envPrefix}${subject}`,
-      html: `
-        <div style="background-color: #f0f0f0; padding: 10px; margin-bottom: 20px; border-left: 4px solid #ff6b6b;">
-          <strong>⚠️ テスト環境</strong><br>
-          このメールは ${config.environment} 環境から送信されています。
-        </div>
-        ${html}
-      `
-    };
-  }
-  
-  return { subject, html };
-}
+import { EnvironmentConfig, shouldSendEmail, adjustEmailContent } from './config.ts';
 
 // レート制限チェック
 export async function checkRateLimit(
@@ -137,11 +16,10 @@ export async function checkRateLimit(
   }
 
   try {
-    const tableName = getTableName('email_history');
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     
     const { count } = await supabase
-      .from(tableName)
+      .from('email_history')
       .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', oneHourAgo);
@@ -221,9 +99,9 @@ export async function afterEmailSend(
       await updateEmailStats(userId, result.success, supabase, config);
     }
 
-    // 開発環境での特別な処理
-    if (config.environment === 'development') {
-      console.log('開発環境: メール送信完了', {
+    // テスト環境での特別な処理
+    if (config.environment === 'test') {
+      console.log('テスト環境: メール送信完了', {
         userId,
         subject: emailData.subject,
         recipient: emailData.to,
@@ -245,10 +123,8 @@ async function logEmailHistory(
   config: EnvironmentConfig
 ): Promise<void> {
   try {
-    const tableName = getTableName('email_history');
-    
     await supabase
-      .from(tableName)
+      .from('email_history')
       .insert({
         user_id: userId,
         resend_email_id: result.messageId || null,
@@ -279,12 +155,11 @@ async function updateEmailStats(
   config: EnvironmentConfig
 ): Promise<void> {
   try {
-    const tableName = getTableName('email_stats');
     const today = new Date().toISOString().split('T')[0];
     
     // 今日の統計を取得
     const { data: existingStats } = await supabase
-      .from(tableName)
+      .from('email_stats')
       .select('*')
       .eq('user_id', userId)
       .eq('date', today)
@@ -312,7 +187,7 @@ async function updateEmailStats(
     stats.bounce_rate = stats.total_sent > 0 ? (stats.bounced / stats.total_sent) * 100 : 0;
 
     await supabase
-      .from(tableName)
+      .from('email_stats')
       .upsert({
         ...stats,
         updated_at: new Date().toISOString()
@@ -329,10 +204,10 @@ export function handleEmailError(
   error: any,
   config: EnvironmentConfig
 ): { message: string; shouldRetry: boolean } {
-  if (config.environment === 'development') {
-    // 開発環境では詳細なエラー情報を提供
+  if (config.environment === 'test') {
+    // テスト環境では詳細なエラー情報を提供
     return {
-      message: `開発環境エラー: ${error instanceof Error ? error.message : String(error)}`,
+      message: `テスト環境エラー: ${error instanceof Error ? error.message : String(error)}`,
       shouldRetry: false
     };
   }
