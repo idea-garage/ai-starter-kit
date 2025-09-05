@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Heart, Download, Share2, Trash2, Shuffle, Globe, Lock, Users, Filter, Maximize } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import StorageService from "@/plugins/gemini-images/services/storage.service";
 
 interface GeneratedImage {
   id: string;
@@ -53,7 +54,7 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
       // ダウンロードリンクを作成
       const link = document.createElement('a');
       link.href = imageData;
-      link.download = `artfulai-${image.id}-${Date.now()}.png`;
+      link.download = `bananano-${image.id}-${Date.now()}.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -106,15 +107,52 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
     });
   };
 
-  const handleDeleteConfirm = (imageId: string) => {
-    if (onDeleteImage) {
-      onDeleteImage(imageId);
+  const handleDeleteConfirm = async (imageId: string) => {
+    try {
+      // 削除する画像を特定
+      const imageToDelete = images.find(img => img.id === imageId);
+      if (!imageToDelete) {
+        toast({
+          title: "エラー",
+          description: "削除する画像が見つかりません",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // ストレージから画像ファイルを削除
+      if (imageToDelete.url.includes('supabase.co')) {
+        // URLからファイルパスを抽出
+        const urlParts = imageToDelete.url.split('/');
+        const fileName = urlParts[urlParts.length - 1];
+        const userId = urlParts[urlParts.length - 2];
+        const filePath = `${userId}/${fileName}`;
+        
+        await StorageService.deleteImage(filePath);
+      }
+
+      // データベースからメタデータを削除
+      await StorageService.deleteImageMetadata(imageId);
+
+      // 親コンポーネントに削除を通知
+      if (onDeleteImage) {
+        onDeleteImage(imageId);
+      }
+
       toast({
         title: "画像を削除しました",
-        description: "選択した画像が削除されました",
+        // description: "ファイルを削除しました",
       });
+    } catch (error) {
+      console.error('Failed to delete image:', error);
+      toast({
+        title: "削除エラー",
+        description: "画像の削除に失敗しました",
+        variant: "destructive",
+      });
+    } finally {
+      setDeleteConfirmId(null);
     }
-    setDeleteConfirmId(null);
   };
 
   if (images.length === 0) {
@@ -134,31 +172,33 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">あなたの作品</h2>
-        <div className="flex items-center gap-3">
+        <h2 className="text-lg sm:text-2xl font-bold">あなたの作品</h2>
+        <div className="flex items-center gap-2">
           <Button
             variant={showLikedOnly ? "default" : "outline"}
             size="sm"
             onClick={() => setShowLikedOnly(!showLikedOnly)}
-            className="glass-card"
+            className="glass-card text-xs sm:text-sm"
           >
-            <Filter className="w-4 h-4 mr-2" />
-            {showLikedOnly ? "全て表示" : "お気に入りのみ"}
+            <Filter className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+            <span className="hidden sm:inline">{showLikedOnly ? "全て表示" : "お気に入りのみ"}</span>
+            <span className="sm:hidden">{showLikedOnly ? "全て" : "お気に入り"}</span>
           </Button>
           {onClearAllImages && images.length > 0 && (
             <Button
               variant="outline"
               size="sm"
               onClick={onClearAllImages}
-              className="glass-card text-red-500 hover:text-red-600 border-red-500/30 hover:border-red-500/50"
+              className="glass-card text-red-500 hover:text-red-600 border-red-500/30 hover:border-red-500/50 text-xs sm:text-sm"
             >
-              <Trash2 className="w-4 h-4 mr-2" />
-              履歴クリア
+              <Trash2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">履歴クリア</span>
+              <span className="sm:hidden">クリア</span>
             </Button>
           )}
-          <Badge variant="secondary" className="glass-card">
+          <Badge variant="secondary" className="glass-card text-xs sm:text-sm">
             {showLikedOnly ? `${filteredImages.length} / ` : ""}{images.length} 枚
           </Badge>
         </div>
@@ -222,7 +262,7 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
                   )}
                 </Badge>
               </div>
-              
+
               {/* Overlay on hover */}
               <div className={`absolute inset-0 bg-black/60 transition-opacity duration-300 ${
                 hoveredImage === image.id ? 'opacity-100' : 'opacity-0'
@@ -284,18 +324,25 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
                         )}
                       </Button>
                     )}
-                    {onDeleteImage && (
-                      <Button
-                        size="icon"
-                        variant="glass"
-                        onClick={() => setDeleteConfirmId(image.id)}
-                        title="画像を削除"
-                      >
-                        <Trash2 className="w-4 h-4 text-white" />
-                      </Button>
-                    )}
                   </div>
                 </div>
+                
+                {/* Delete button - bottom right with glass variant */}
+                {onDeleteImage && (
+                  <div className="absolute bottom-2 right-2">
+                    <Button
+                      size="icon"
+                      variant="glass"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteConfirmId(image.id);
+                      }}
+                      title="画像を削除"
+                    >
+                      <Trash2 className="w-4 h-4 text-white" />
+                    </Button>
+                  </div>
+                )}
               </div>
 
             </div>
@@ -324,15 +371,13 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 animate-fade-in backdrop-blur-sm"
           onClick={() => setFullscreenImage(null)}
         >
-          <div className="relative max-w-full max-h-full animate-scale-in">
+          <div className="relative w-full h-full flex items-center justify-center animate-scale-in">
             <img
               src={fullscreenImage}
               alt="Fullscreen view"
-              className="max-w-full max-h-full object-contain rounded-lg shadow-2xl glow-effect transition-smooth hover:scale-105"
+              className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg shadow-2xl transition-smooth"
               onClick={(e) => e.stopPropagation()}
             />
-            {/* Animated border effect */}
-            <div className="absolute inset-0 rounded-lg border-2 border-transparent bg-gradient-to-r from-primary/50 via-accent/50 to-primary/50 animate-pulse opacity-30 pointer-events-none"></div>
           </div>
           <Button
             variant="ghost"
@@ -342,12 +387,6 @@ export const ImageGallery = ({ images, onToggleLike, onRemixImage, onToggleVisib
           >
             <span className="text-xl">×</span>
           </Button>
-          {/* Animated background particles */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-primary/30 rounded-full animate-pulse"></div>
-            <div className="absolute top-3/4 right-1/4 w-1 h-1 bg-accent/40 rounded-full animate-bounce"></div>
-            <div className="absolute bottom-1/4 left-1/3 w-1.5 h-1.5 bg-primary/20 rounded-full animate-pulse"></div>
-          </div>
         </div>
       )}
 

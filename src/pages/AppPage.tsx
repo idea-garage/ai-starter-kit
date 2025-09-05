@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { MainApp } from "@/components/MainApp";
-import AuthService from "@/plugins/sugoude/bananano/services/auth.service";
+import { AuthService } from "@/plugins/base/services";
 import type { User } from '@supabase/supabase-js';
 import { useToast } from "@/components/ui/use-toast";
 

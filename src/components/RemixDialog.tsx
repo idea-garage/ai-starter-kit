@@ -12,6 +12,11 @@ import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { Shuffle, Sparkles } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import bgAurora from "@/assets/bg-aurora.jpg";
+import bgSea from "@/assets/bg-sea.jpg";
+import bgSky from "@/assets/bg-sky.jpg";
+import bgWind from "@/assets/bg-wind.jpg";
+import heroImage from "@/assets/hero-bg.jpg";
 
 interface GeneratedImage {
   id: string;
@@ -33,13 +38,13 @@ export const RemixDialog = ({ image, onClose, onRemixComplete }: RemixDialogProp
   const [isRemixing, setIsRemixing] = useState(false);
   const { toast } = useToast();
 
-  // Mock remix images
+  // assetsフォルダの画像を使用
   const mockRemixImages = [
-    "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=800&h=800&fit=crop",
-    "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=800&fit=crop",
-    "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=800&h=800&fit=crop",
-    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=800&fit=crop",
-    "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=800&fit=crop",
+    bgAurora,
+    bgSea,
+    bgSky,
+    bgWind,
+    heroImage,
   ];
 
   const handleRemix = async () => {

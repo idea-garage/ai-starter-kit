@@ -8,9 +8,11 @@ import { PublicGallery } from "./PublicGallery";
 import { RemixDialog } from "./RemixDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { Banana, LogOut, Image, Wand2, Shuffle, Users } from "lucide-react";
-import StorageService from "@/plugins/sugoude/bananano/services/storage.service";
+import StorageService from "@/plugins/gemini-images/services/storage.service.ts";
 import { supabase } from "@/integrations/supabase/client";
+import { getAppName, getAppDescription } from "@/config/app";
 import type { User } from '@supabase/supabase-js';
+import { ImageSelector } from "@/plugins/gemini-images/components/ui/ImageSelector.tsx";
 
 interface GeneratedImage {
   id: string;
@@ -31,7 +33,7 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
   const [images, setImages] = useState<GeneratedImage[]>([]);
   const [remixImage, setRemixImage] = useState<GeneratedImage | null>(null);
   const [activeTab, setActiveTab] = useState("generate");
-  const [generatorMode, setGeneratorMode] = useState<"standard" | "bananano">("standard");
+  const [generatorMode, setGeneratorMode] = useState<"standard" | "edit" | "mix">("standard");
   const [remixImageData, setRemixImageData] = useState<string | null>(null);
 
   // Supabaseストレージから画像データを復元
@@ -74,7 +76,11 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
         // メタデータをデータベースに保存
         await StorageService.saveImageMetadata({
           ...updatedImage,
-          userId: user.id
+          userId: user.id,
+          generationMode: 'text2image',
+          toolName: 'Standard Generator',
+          provider: 'gemini',
+          modelName: 'gemini-2.0-flash-exp'
         });
 
         setImages(prev => [updatedImage, ...prev]);
@@ -105,8 +111,8 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
   const handleRemixImage = (image: GeneratedImage) => {
     setRemixImageData(image.url);
     
-    // banananoタブに切り替え
-    setGeneratorMode("bananano");
+    // 画像編集タブに切り替え
+    setGeneratorMode("edit");
     setActiveTab("generate");
   };
 
@@ -121,6 +127,10 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
       }
       return img;
     }));
+  };
+
+  const handleDeleteImage = (id: string) => {
+    setImages(prev => prev.filter(img => img.id !== id));
   };
 
   const handleRemixComplete = (newImage: GeneratedImage) => {
@@ -138,12 +148,15 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
     try {
       // Supabaseから画像を削除
       for (const image of images) {
-        // ストレージから画像ファイルを削除
+        // ストレージから画像ファイルを削除（サービス層経由）
         if (image.url.includes('supabase.co')) {
-          const pathMatch = image.url.match(/\/storage\/v1\/object\/public\/bananano\/(.+)/);
-          if (pathMatch) {
-            await StorageService.deleteImage(pathMatch[1]);
-          }
+          // URLからファイルパスを抽出
+          const urlParts = image.url.split('/');
+          const fileName = urlParts[urlParts.length - 1];
+          const userId = urlParts[urlParts.length - 2];
+          const filePath = `${userId}/${fileName}`;
+          
+          await StorageService.deleteImage(filePath);
         }
       }
       
@@ -173,84 +186,119 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="min-h-screen">
         {/* Header */}
         <header className="glass-card border-b border-accent/30 sticky top-0 z-40">
-          <div className="container mx-auto px-6 py-4">
+          <div className="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
             <div className="flex items-center justify-between">
+              {/* ロゴ部分 - モバイルではロゴのみ、デスクトップではアプリ名も表示 */}
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-gradient-to-r from-yellow-400 to-yellow-500">
-                  <Banana className="w-6 h-6 text-white" />
+                  <Banana className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                 </div>
-                <h1 className="text-2xl font-bold gradient-text">ArtfulAI</h1>
+                <h1 className="hidden sm:block text-xl sm:text-2xl font-bold gradient-text">{getAppName()}</h1>
               </div>
               
-              <div className="flex items-center gap-4">
-                {/* Navigation Tabs */}
+              {/* ナビゲーションタブ - デスクトップ用 */}
+              <div className="hidden md:flex items-center gap-4">
                 <TabsList className="glass-card p-1 grid grid-cols-3 w-80">
-                <TabsTrigger value="generate" className="flex items-center gap-2">
-                  <Wand2 className="w-4 h-4" />
-                  生成
-                </TabsTrigger>
-                <TabsTrigger value="gallery" className="flex items-center gap-2">
-                  <Image className="w-4 h-4" />
-                  ギャラリー
-                </TabsTrigger>
-                <TabsTrigger value="public" className="flex items-center gap-2">
-                  <Users className="w-4 h-4" />
-                  公開作品
-                </TabsTrigger>
-              </TabsList>
+                  <TabsTrigger value="generate" className="flex items-center gap-2">
+                    <Wand2 className="w-4 h-4" />
+                    生成
+                  </TabsTrigger>
+                  <TabsTrigger value="gallery" className="flex items-center gap-2">
+                    <Image className="w-4 h-4" />
+                    ギャラリー
+                  </TabsTrigger>
+                  <TabsTrigger value="public" className="flex items-center gap-2">
+                    <Users className="w-4 h-4" />
+                    公開作品
+                  </TabsTrigger>
+                </TabsList>
+              </div>
               
-              <div className="flex items-center gap-4">
-                <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground">
+              {/* モバイル用ナビゲーション - アイコンのみ */}
+              <div className="md:hidden flex items-center gap-2">
+                <TabsList className="glass-card p-1 grid grid-cols-3 w-32">
+                  <TabsTrigger value="generate" className="p-2">
+                    <Wand2 className="w-4 h-4" />
+                  </TabsTrigger>
+                  <TabsTrigger value="gallery" className="p-2">
+                    <Image className="w-4 h-4" />
+                  </TabsTrigger>
+                  <TabsTrigger value="public" className="p-2">
+                    <Users className="w-4 h-4" />
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+              
+              {/* 右側メニュー */}
+              <div className="flex items-center gap-2 sm:gap-4">
+                {/* 作品数 - デスクトップのみ表示 */}
+                <div className="hidden lg:flex items-center gap-2 text-sm text-muted-foreground">
                   <span>{images.length}</span>
                   <span>作品</span>
                 </div>
+                
+                {/* デスクトップのみ表示 */}
                 {user && (
-                  <span className="text-sm text-muted-foreground">
-                    {user.email}
+                  <span className="hidden lg:block text-sm text-muted-foreground">
+                    ログイン中
                   </span>
                 )}
-                <Button variant="ghost" size="icon" onClick={onLogout} title="ログアウト">
+                
+
+                
+                {/* ログアウトボタン */}
+                <Button variant="ghost" size="icon" onClick={onLogout} title="ログアウト" className="w-8 h-8 sm:w-10 sm:h-10">
                   <LogOut className="w-4 h-4" />
                 </Button>
-              </div>
               </div>
             </div>
           </div>
         </header>
 
         {/* Main Content */}
-        <main className="container mx-auto px-6 py-8">
+        <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8">
           <TabsContent value="generate" className="space-y-8">
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold mb-2">素晴らしい作品を作りましょう</h2>
-                <p className="text-muted-foreground">
-                  アイデアをAIで美しいビジュアルアートに変換
+              <div className="text-center mb-4">
+                <h2 className="text-2xl sm:text-3xl font-bold mb-2">素晴らしい作品を作りましょう</h2>
+                <p className="text-muted-foreground text-xs sm:text-sm lg:text-base">
+                  {getAppDescription()}
                 </p>
               </div>
-              {/* 生成モード切替（デザインテイスト維持） */}
-              <div className="glass-card border-accent/30 rounded-lg p-1 mb-4 flex w-full max-w-md mx-auto">
+                            {/* 生成モード切替（3つのタブ） */}
+              <div className="glass-card border-accent/30 rounded-lg p-1 mb-4 flex w-full max-w-2xl mx-auto">
                 <button
-                  className={`flex-1 px-3 py-2 rounded-md text-sm transition-colors ${
+                  className={`flex-1 px-2 sm:px-3 py-2 rounded-md text-xs sm:text-sm transition-colors whitespace-nowrap ${
                     generatorMode === "standard"
                       ? "bg-accent/10 text-accent"
                       : "text-muted-foreground hover:text-accent"
                   }`}
                   onClick={() => setGeneratorMode("standard")}
                 >
-                  標準
+                  テキストから
                 </button>
                 <button
-                  className={`flex-1 px-3 py-2 rounded-md text-sm transition-colors ${
-                    generatorMode === "bananano"
+                  className={`flex-1 px-2 sm:px-3 py-2 rounded-md text-xs sm:text-sm transition-colors whitespace-nowrap ${
+                    generatorMode === "edit"
                       ? "bg-accent/10 text-accent"
                       : "text-muted-foreground hover:text-accent"
                   }`}
-                  onClick={() => setGeneratorMode("bananano")}
+                  onClick={() => setGeneratorMode("edit")}
                 >
-                  Bananano
+                  画像編集
+                </button>
+                <button
+                  className={`flex-1 px-2 sm:px-3 py-2 rounded-md text-xs sm:text-sm transition-colors whitespace-nowrap ${
+                    generatorMode === "mix"
+                      ? "bg-accent/10 text-accent"
+                      : "text-muted-foreground hover:text-accent"
+                  }`}
+                  onClick={() => setGeneratorMode("mix")}
+                >
+                  画像合成
                 </button>
               </div>
+              
               {generatorMode === "standard" ? (
                 <ImageGenerator onImageGenerated={handleImageGenerated} />
               ) : (
@@ -258,6 +306,7 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
                   onImageGenerated={handleImageGenerated} 
                   remixImageUrl={remixImageData}
                   onClearRemixImage={clearRemixImage}
+                  mode={generatorMode === "edit" ? "edit" : "mix"}
                 />
               )}
             </div>
@@ -269,6 +318,7 @@ export const MainApp = ({ onLogout, user }: MainAppProps) => {
               onToggleLike={handleToggleLike}
               onRemixImage={handleRemixImage}
               onToggleVisibility={handleToggleVisibility}
+              onDeleteImage={handleDeleteImage}
               onClearAllImages={clearOldImages}
             />
           </TabsContent>

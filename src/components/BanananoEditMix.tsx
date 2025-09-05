@@ -1,11 +1,14 @@
-import { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ImagePlus, Shuffle, Wand2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
-import { ImageGenerationService } from "@/plugins/sugoude/bananano/services/image-generation.service";
+import { ImageGenerationService } from "@/plugins/gemini-images/services/image-generation.service";
+import { FileConversionService } from "@/plugins/gemini-images/services/file-conversion.service";
+import { ImageSelector } from "@/plugins/gemini-images/components/ui/ImageSelector";
+import { StyleSettings } from "@/plugins/gemini-images/components/ui/StyleSettings";
 
 interface GeneratedImage {
   id: string;
@@ -20,6 +23,7 @@ interface Props {
   onImageGenerated: (image: GeneratedImage) => void;
   remixImageUrl?: string | null;
   onClearRemixImage?: () => void;
+  mode?: "edit" | "mix";
 }
 
 type Mode = "edit" | "mix";
@@ -27,20 +31,40 @@ type Mode = "edit" | "mix";
 const AR_PRESETS = ["1:1", "16:9", "9:16"] as const;
 const QUALITY_PRESETS = ["標準", "高品質", "超高品質"] as const;
 
-export const BanananoEditMix = ({ onImageGenerated, remixImageUrl, onClearRemixImage }: Props) => {
+export const BanananoEditMix = ({ onImageGenerated, remixImageUrl, onClearRemixImage, mode: initialMode }: Props) => {
   const { toast } = useToast();
-  const [mode, setMode] = useState<Mode>("edit");
+  const [mode, setMode] = useState<Mode>(initialMode || "edit");
+
+  // 親コンポーネントからのmode変更を反映
+  React.useEffect(() => {
+    if (initialMode) {
+      setMode(initialMode);
+    }
+  }, [initialMode]);
   const [instruction, setInstruction] = useState("");
   const [aspectRatio, setAspectRatio] = useState<string>("1:1");
   const [quality, setQuality] = useState<string>("標準");
   const [imageFile1, setImageFile1] = useState<File | null>(null);
   const [imageFile2, setImageFile2] = useState<File | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [showStyles, setShowStyles] = useState(false);
+  const [selectedStyle, setSelectedStyle] = useState<string>("");
+  const [selectedQuality, setSelectedQuality] = useState<string>("");
+  const [selectedMood, setSelectedMood] = useState<string>("");
+  const [negativePrompt, setNegativePrompt] = useState("");
 
   const canGenerate = useMemo(() => {
     if (!instruction.trim()) return false;
     if (mode === "edit") return !!imageFile1 || !!remixImageUrl;
-    return (!!imageFile1 || !!remixImageUrl) && !!imageFile2;
+    // 画像合成の場合：リミックス画像がある場合は2枚目のみ必要、ない場合は1枚目と2枚目が必要
+    if (mode === "mix") {
+      if (remixImageUrl) {
+        return !!imageFile2; // リミックス画像が1枚目、アップロード画像が2枚目
+      } else {
+        return !!imageFile1 && !!imageFile2; // 両方アップロード
+      }
+    }
+    return false;
   }, [instruction, imageFile1, imageFile2, mode, remixImageUrl]);
 
   const fileToBase64 = useCallback(async (file: File): Promise<string> => {
@@ -68,6 +92,24 @@ export const BanananoEditMix = ({ onImageGenerated, remixImageUrl, onClearRemixI
       if (mode === "mix" && imageFile2) {
         images.push(await fileToBase64(imageFile2));
       }
+
+      console.log('Sending request with:', {
+        prompt: instruction,
+        imagesCount: images.length,
+        mode: mode === "edit" ? "image-edit" : "style-transfer",
+        aspectRatio,
+        quality
+      });
+
+      // 画像データの詳細をログ出力
+      images.forEach((img, index) => {
+        console.log(`Image ${index + 1}:`, {
+          isUrl: img.startsWith('http'),
+          isBase64: img.startsWith('data:'),
+          length: img.length,
+          preview: img.substring(0, 100) + '...'
+        });
+      });
 
       const res = await ImageGenerationService.generateImage({
         prompt: instruction,
@@ -111,32 +153,14 @@ export const BanananoEditMix = ({ onImageGenerated, remixImageUrl, onClearRemixI
   return (
     <Card className="glass-card border-accent/30">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Shuffle className="w-5 h-5 text-accent" />
-          Bananano 画像編集・融合
+        <CardTitle className="flex items-center gap-2 text-sm sm:text-md lg:text-lg">
+          <Shuffle className="w-3 h-3 sm:w-4 sm:h-4 text-accent" />
+          <span className="whitespace-nowrap">{mode === "edit" ? "画像編集" : "画像合成"}</span>
         </CardTitle>
-        <CardDescription>画像アップロード＋テキスト指示で編集/融合</CardDescription>
+        <CardDescription className="text-xs">画像アップロード＋テキスト指示で編集/融合</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* モード切替 */}
-        <div className="glass-card border-accent/30 rounded-lg p-1 mb-1 flex w-full max-w-sm">
-          <button
-            className={`flex-1 px-3 py-2 rounded-md text-sm transition-colors ${
-              mode === "edit" ? "bg-accent/10 text-accent" : "text-muted-foreground hover:text-accent"
-            }`}
-            onClick={() => setMode("edit")}
-          >
-            画像編集
-          </button>
-          <button
-            className={`flex-1 px-3 py-2 rounded-md text-sm transition-colors ${
-              mode === "mix" ? "bg-accent/10 text-accent" : "text-muted-foreground hover:text-accent"
-            }`}
-            onClick={() => setMode("mix")}
-          >
-            画像融合
-          </button>
-        </div>
+
 
         {/* リミックス画像表示 */}
         {remixImageUrl && (
@@ -160,29 +184,50 @@ export const BanananoEditMix = ({ onImageGenerated, remixImageUrl, onClearRemixI
 
         {/* 画像アップロード */}
         <div className="space-y-3">
-          <div className="flex items-center gap-2 p-2 glass-card border-accent/30 rounded-lg">
-            <ImagePlus className="w-4 h-4 text-accent" />
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setImageFile1(e.target.files?.[0] || null)}
-              className="text-xs"
-            />
-            {imageFile1 && <span className="text-xs text-muted-foreground">{imageFile1.name}</span>}
-          </div>
-
-          {mode === "mix" && (
-            <div className="flex items-center gap-2 p-2 glass-card border-accent/30 rounded-lg">
-              <ImagePlus className="w-4 h-4 text-accent" />
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => setImageFile2(e.target.files?.[0] || null)}
-                className="text-xs"
+          {/* 画像選択を横並び（モバイルでは縦並び）に配置 */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* 画像1（リミックス画像がない場合のみ表示） */}
+            {!remixImageUrl && (
+              <ImageSelector
+                variant="inline"
+                onImageSelect={(imageUrl) => {
+                  if (!imageUrl) {
+                    setImageFile1(null);
+                    return;
+                  }
+                  // サービスを使用してBase64からFileオブジェクトを作成
+                  const file = FileConversionService.imageUrlToFile(imageUrl, 'uploaded-image.png');
+                  setImageFile1(file);
+                }}
+                currentImage={imageFile1 ? URL.createObjectURL(imageFile1) : null}
+                placeholder={mode === "mix" ? "1枚目の画像" : "画像を選択"}
+                className="w-full"
+                containerClassName="glass-card border-accent/30 hover:border-accent/50"
+                buttonClassName="bg-accent/10 text-accent hover:bg-accent/20 border-accent/30"
               />
-              {imageFile2 && <span className="text-xs text-muted-foreground">{imageFile2.name}</span>}
-            </div>
-          )}
+            )}
+
+            {/* 画像2（画像合成モードのみ表示） */}
+            {mode === "mix" && (
+              <ImageSelector
+                variant="inline"
+                onImageSelect={(imageUrl) => {
+                  if (!imageUrl) {
+                    setImageFile2(null);
+                    return;
+                  }
+                  // サービスを使用してBase64からFileオブジェクトを作成
+                  const file = FileConversionService.imageUrlToFile(imageUrl, 'uploaded-image-2.png');
+                  setImageFile2(file);
+                }}
+                currentImage={imageFile2 ? URL.createObjectURL(imageFile2) : null}
+                placeholder="2枚目の画像"
+                className="w-full"
+                containerClassName="glass-card border-accent/30 hover:border-accent/50"
+                buttonClassName="bg-accent/10 text-accent hover:bg-accent/20 border-accent/30"
+              />
+            )}
+          </div>
         </div>
 
         {/* テキスト指示 */}
@@ -190,42 +235,27 @@ export const BanananoEditMix = ({ onImageGenerated, remixImageUrl, onClearRemixI
           placeholder={mode === "edit" ? "編集内容の指示を入力..." : "融合の指示（どのように混ぜるか等）を入力..."}
           value={instruction}
           onChange={(e) => setInstruction(e.target.value)}
-          className="glass-card border-accent/30 min-h-[80px] resize-none"
+          className="glass-card border-accent/50 min-h-[80px] resize-none"
           maxLength={500}
         />
 
-        {/* オプション */}
-        <div className="space-y-3 p-3 glass-card border-accent/20 rounded-lg">
-          <div className="space-y-2">
-            <div className="text-xs text-muted-foreground">アスペクト比</div>
-            <div className="flex flex-wrap gap-2">
-              {AR_PRESETS.map((a) => (
-                <Badge
-                  key={a}
-                  onClick={() => setAspectRatio(a)}
-                  variant={aspectRatio === a ? "default" : "secondary"}
-                  className={`cursor-pointer ${aspectRatio === a ? "bg-accent text-accent-foreground" : "glass-card"}`}
-                >
-                  {a}
-                </Badge>
-              ))}
-            </div>
-          </div>
+        {/* 共通スタイル設定コンポーネント */}
+        <StyleSettings
+          showStyles={showStyles}
+          onToggleStyles={() => setShowStyles(!showStyles)}
+          selectedStyle={selectedStyle}
+          onStyleChange={setSelectedStyle}
+          selectedAspectRatio={aspectRatio}
+          onAspectRatioChange={setAspectRatio}
+          selectedQuality={selectedQuality}
+          onQualityChange={setSelectedQuality}
+          selectedMood={selectedMood}
+          onMoodChange={setSelectedMood}
+          negativePrompt={negativePrompt}
+          onNegativePromptChange={setNegativePrompt}
+        />
 
-          <div className="space-y-2">
-            <div className="text-xs text-muted-foreground">品質</div>
-            <div className="flex flex-wrap gap-2">
-              <Badge
-                key={quality}
-                onClick={() => setQuality(quality)}
-                variant="default"
-                className="cursor-pointer bg-accent text-accent-foreground"
-              >
-                {quality}
-              </Badge>
-            </div>
-          </div>
-        </div>
+
 
         {/* 実行 */}
         <Button onClick={handleGenerate} disabled={!canGenerate || isGenerating} className="w-full" variant="hero" size="lg">

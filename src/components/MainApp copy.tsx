@@ -69,7 +69,7 @@ export const MainApp = ({ onLogout }: MainAppProps) => {
                 <div className="p-2 rounded-lg bg-gradient-to-r from-yellow-400 to-yellow-500">
                   <Banana className="w-6 h-6 text-white" />
                 </div>
-                <h1 className="text-2xl font-bold gradient-text">ArtfulAI</h1>
+                <h1 className="text-2xl font-bold gradient-text">Bananano</h1>
               </div>
               
               {/* Navigation Tabs */}

@@ -1,12 +1,21 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Wand2, Download, Heart, Share2, Sparkles, ImagePlus, Settings2, ChevronDown, ChevronRight } from "lucide-react";
+import { Wand2, Sparkles, Palette, Settings } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
-import { ImageGenerationService } from "@/plugins/sugoude/bananano/services/image-generation.service";
+import { ImageGenerationService } from "@/plugins/gemini-images/services/image-generation.service";
+import { StyleSettings } from "@/plugins/gemini-images/components/ui/StyleSettings";
+import { GeminiImageMain } from "@/plugins/gemini-images/components/GeminiImageMain";
+import { getPresetTheme } from "@/plugins/gemini-images/config/theme";
+import { GeminiImageTheme } from "@/plugins/gemini-images/types/theme";
+import { DarkModeToggle } from "@/plugins/gemini-images/components/ui/DarkModeToggle";
+import { GeminiImageThemeProvider } from "@/plugins/gemini-images/components/GeminiImageThemeProvider";
+import bgAurora from "@/assets/bg-aurora.jpg";
+import bgSea from "@/assets/bg-sea.jpg";
+import bgSky from "@/assets/bg-sky.jpg";
+import bgWind from "@/assets/bg-wind.jpg";
+import heroImage from "@/assets/hero-bg.jpg";
 
 interface GeneratedImage {
   id: string;
@@ -27,7 +36,9 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
   const [currentSampleIndex, setCurrentSampleIndex] = useState(0);
   const [showStyles, setShowStyles] = useState(false);
   const [showInspiration, setShowInspiration] = useState(true);
-  const [uploadedImage, setUploadedImage] = useState<File | null>(null);
+  const [showThemeComparison, setShowThemeComparison] = useState(false);
+  const [selectedTheme, setSelectedTheme] = useState<'default' | 'preset' | 'custom'>('default');
+
   const [selectedStyle, setSelectedStyle] = useState<string>("");
   const [selectedAspectRatio, setSelectedAspectRatio] = useState<string>("1:1");
   const [selectedQuality, setSelectedQuality] = useState<string>("");
@@ -65,21 +76,8 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
     return () => clearInterval(interval);
   }, [samplePrompts.length]);
 
-
-
   const handleSampleClick = () => {
     setPrompt(samplePrompts[currentSampleIndex]);
-  };
-
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setUploadedImage(file);
-      toast({
-        title: "画像をアップロードしました",
-        description: "この画像を基にリミックスが可能です",
-      });
-    }
   };
 
   const toggleSelection = (
@@ -90,14 +88,114 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
     setter(current === value ? "" : value);
   };
 
-  // Mock image URLs for demo
+  // assetsフォルダの画像を使用
   const mockImages = [
-    "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=800&fit=crop",
-    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=800&fit=crop",
-    "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=800&h=800&fit=crop",
-    "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=800&fit=crop",
-    "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=800&h=800&fit=crop",
+    bgAurora,
+    bgSea,
+    bgSky,
+    bgWind,
+    heroImage,
   ];
+
+  // カスタムテーマ（現在のダークスタイルに合わせる）
+  const customTheme: Partial<GeminiImageTheme> = {
+    colors: {
+      primary: 'purple-500',
+      secondary: 'blue-500',
+      accent: 'purple-400',
+      background: {
+        primary: 'bg-slate-900',
+        secondary: 'bg-slate-800/80 backdrop-blur-sm',
+        tertiary: 'bg-slate-700/60 backdrop-blur-sm',
+      },
+      text: {
+        primary: 'text-white',
+        secondary: 'text-slate-300',
+        muted: 'text-slate-400',
+      },
+      border: {
+        primary: 'border-slate-700/50',
+        secondary: 'border-slate-600/50',
+      },
+      status: {
+        success: 'green-500',
+        warning: 'yellow-500',
+        error: 'red-500',
+        info: 'blue-500',
+      },
+    },
+    branding: {
+      name: 'Gemini Image AI',
+      description: '現在のダークスタイルに合わせたカスタムテーマ',
+    },
+    layout: {
+      maxWidth: 'max-w-6xl',
+      padding: {
+        container: 'px-4 py-8',
+        section: 'px-4 py-6',
+        component: 'px-3 py-2',
+      },
+      spacing: {
+        xs: 'space-y-1',
+        sm: 'space-y-2',
+        md: 'space-y-4',
+        lg: 'space-y-6',
+        xl: 'space-y-8',
+      },
+    },
+    typography: {
+      fontFamily: {
+        sans: 'font-sans',
+        mono: 'font-mono',
+      },
+      fontSize: {
+        xs: 'text-xs',
+        sm: 'text-sm',
+        base: 'text-base',
+        lg: 'text-lg',
+        xl: 'text-xl',
+        '2xl': 'text-2xl',
+        '3xl': 'text-3xl',
+      },
+      fontWeight: {
+        normal: 'font-normal',
+        medium: 'font-medium',
+        semibold: 'font-semibold',
+        bold: 'font-bold',
+      },
+    },
+    animation: {
+      duration: {
+        fast: 'duration-150',
+        normal: 'duration-300',
+        slow: 'duration-500',
+      },
+      easing: {
+        ease: 'ease',
+        easeIn: 'ease-in',
+        easeOut: 'ease-out',
+        easeInOut: 'ease-in-out',
+      },
+    },
+    components: {
+      button: {
+        base: 'inline-flex items-center justify-center rounded-lg font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed',
+        primary: 'bg-gradient-to-r from-purple-500 to-blue-500 text-white hover:from-purple-600 hover:to-blue-600 focus:ring-purple-400 active:from-purple-700 active:to-blue-700 shadow-lg',
+        secondary: 'bg-slate-700/80 backdrop-blur-sm text-white hover:bg-slate-600/80 focus:ring-slate-500 active:bg-slate-800/80',
+        outline: 'border border-slate-600/50 bg-slate-800/50 backdrop-blur-sm text-slate-300 hover:bg-slate-700/50 focus:ring-slate-500',
+        ghost: 'text-slate-300 hover:bg-slate-700/30 focus:ring-slate-500',
+      },
+      card: {
+        base: 'bg-slate-800/80 backdrop-blur-sm rounded-lg border border-slate-700/50 shadow-lg',
+        elevated: 'bg-slate-800/90 backdrop-blur-sm rounded-lg border border-slate-600/50 shadow-xl',
+        outlined: 'bg-slate-800/60 backdrop-blur-sm rounded-lg border-2 border-slate-600/50',
+      },
+      input: {
+        base: 'block w-full rounded-lg border border-slate-600/50 px-3 py-2 text-white placeholder-slate-400 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 disabled:bg-slate-700/50 disabled:text-slate-500 bg-slate-800/50 backdrop-blur-sm',
+        error: 'border-red-500 focus:border-red-500 focus:ring-red-500',
+      },
+    },
+  };
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {
@@ -156,219 +254,102 @@ export const ImageGenerator = ({ onImageGenerated }: ImageGeneratorProps) => {
     }
   };
 
-  return (
-    <Card className="glass-card border-accent/30">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Wand2 className="w-5 h-5 text-accent" />
-          新しい画像を生成
-        </CardTitle>
-        <CardDescription>
-          あなたのビジョンを描き、AIが実現します
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Sample prompt display */}
-        {showInspiration ? (
-          <div 
-            className="text-center p-3 glass-card border-accent/20 rounded-lg cursor-pointer hover:border-accent/40 hover:bg-accent/5 transition-all duration-300 group"
-            onClick={handleSampleClick}
-          >
-            <p className="text-xs text-muted-foreground mb-1">インスピレーション（タップして使用）</p>
-            <p className="text-sm text-accent font-medium transition-all duration-500 ease-in-out group-hover:scale-105">
-              {samplePrompts[currentSampleIndex]}
-            </p>
-          </div>
-        ) : (
-          <div 
-            className="flex items-center justify-center p-2 glass-card border-accent/20 rounded-lg cursor-pointer hover:border-accent/40 hover:bg-accent/5 transition-all duration-300"
-            onClick={() => setShowInspiration(true)}
-          >
-            <ChevronRight className="w-4 h-4 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground ml-1">インスピレーション</span>
-          </div>
-        )}
+  const getCurrentTheme = () => {
+    switch (selectedTheme) {
+      case 'preset':
+        return getPresetTheme('modern');
+      case 'custom':
+        return customTheme;
+      default:
+        return undefined;
+    }
+  };
 
-        <div className="space-y-2">
-          <Textarea
-            placeholder="光るキノコと幻想的な照明がある魔法の森..."
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            className="glass-card border-accent/30 min-h-[100px] resize-none"
-            maxLength={500}
-          />
-          <div className="flex items-center justify-between">
-            <div className="text-xs text-muted-foreground">
-              {prompt.length}/500
+  return (
+    <div className="space-y-6 lg:space-y-8">
+      {/* 既存のImageGenerator */}
+      <Card className="glass-card border-accent/30">
+        <CardHeader className="pb-4">
+          <CardTitle className="flex items-center gap-2 text-base sm:text-lg lg:text-xl">
+            <Wand2 className="w-4 h-4 sm:w-5 sm:h-5 text-accent" />
+            <span className="whitespace-nowrap">新しい画像を生成</span>
+          </CardTitle>
+          <CardDescription className="text-xs sm:text-sm lg:text-base">
+            あなたのビジョンを描き、AIが実現します
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Sample prompt display */}
+          {showInspiration ? (
+            <div 
+              className="text-center p-3 sm:p-4 glass-card border-accent/20 rounded-lg cursor-pointer hover:border-accent/40 hover:bg-accent/5 transition-all duration-300 group"
+              onClick={handleSampleClick}
+            >
+              <p className="text-xs sm:text-sm text-accent font-medium transition-all duration-500 ease-in-out group-hover:scale-105 leading-relaxed">
+                {samplePrompts[currentSampleIndex]}
+              </p>
             </div>
-            
-            {/* Image upload button */}
-            <div className="flex items-center gap-2">
-              <label htmlFor="image-upload" className="cursor-pointer">
-                <div className="flex items-center gap-1 px-3 py-1 rounded-lg glass-card border-accent/30 hover:border-accent/50 transition-smooth text-xs text-muted-foreground hover:text-accent">
-                  <ImagePlus className="w-4 h-4" />
-                  <span>画像</span>
-                </div>
-              </label>
-              <input
-                id="image-upload"
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="hidden"
-              />
+          ) : (
+            <div 
+              className="flex items-center justify-center p-2 sm:p-3 glass-card border-accent/20 rounded-lg cursor-pointer hover:border-accent/40 hover:bg-accent/5 transition-all duration-300"
+              onClick={() => setShowInspiration(true)}
+            >
+              <span className="text-xs sm:text-sm text-muted-foreground">インスピレーション</span>
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Textarea
+              placeholder="光るキノコと幻想的な照明がある魔法の森..."
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              className="glass-card border-accent/30 min-h-[80px] sm:min-h-[100px] resize-none text-sm sm:text-base"
+              maxLength={500}
+            />
+            <div className="flex items-center justify-between">
+              <div className="text-xs text-muted-foreground">
+                {prompt.length}/500
+              </div>
             </div>
           </div>
           
-          {/* Uploaded image preview */}
-          {uploadedImage && (
-            <div className="flex items-center gap-2 p-2 glass-card border-accent/30 rounded-lg">
-              <ImagePlus className="w-4 h-4 text-accent" />
-              <span className="text-xs text-muted-foreground flex-1 truncate">
-                {uploadedImage.name}
-              </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setUploadedImage(null)}
-                className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
-              >
-                ×
-              </Button>
-            </div>
-          )}
-        </div>
-        
-        {/* Styles toggle button */}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setShowStyles(!showStyles)}
-          className="w-full flex items-center justify-center gap-2 text-muted-foreground hover:text-accent transition-smooth"
-        >
-          <Settings2 className="w-4 h-4" />
-          <span className="text-xs">スタイル設定</span>
-          <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showStyles ? 'rotate-180' : ''}`} />
-        </Button>
+          {/* 共通スタイル設定コンポーネント */}
+          <StyleSettings
+            showStyles={showStyles}
+            onToggleStyles={() => setShowStyles(!showStyles)}
+            selectedStyle={selectedStyle}
+            onStyleChange={setSelectedStyle}
+            selectedAspectRatio={selectedAspectRatio}
+            onAspectRatioChange={setSelectedAspectRatio}
+            selectedQuality={selectedQuality}
+            onQualityChange={setSelectedQuality}
+            selectedMood={selectedMood}
+            onMoodChange={setSelectedMood}
+            negativePrompt=""
+            onNegativePromptChange={() => {}}
+          />
 
-        {/* Collapsible styles area */}
-        {showStyles && (
-          <div className="space-y-4 p-4 glass-card border-accent/20 rounded-lg animate-in slide-in-from-top-2 duration-200">
-            {/* Style Selection */}
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-muted-foreground">スタイル</label>
-              <div className="flex flex-wrap gap-2">
-                {styleOptions.map((style) => (
-                  <Badge
-                    key={style}
-                    variant={selectedStyle === style ? "default" : "secondary"}
-                    className={`cursor-pointer transition-all hover:scale-105 ${
-                      selectedStyle === style 
-                        ? "bg-accent text-accent-foreground glow-effect" 
-                        : "glass-card hover:border-accent/50"
-                    }`}
-                    onClick={() => toggleSelection(selectedStyle, style, setSelectedStyle)}
-                  >
-                    {style}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-
-            {/* Aspect Ratio Selection */}
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-muted-foreground">アスペクト比</label>
-              <div className="flex flex-wrap gap-2">
-                {aspectRatioOptions.map((ratio) => (
-                  <Badge
-                    key={ratio}
-                    variant={selectedAspectRatio === ratio ? "default" : "secondary"}
-                    className={`cursor-pointer transition-all hover:scale-105 ${
-                      selectedAspectRatio === ratio 
-                        ? "bg-accent text-accent-foreground glow-effect" 
-                        : "glass-card hover:border-accent/50"
-                    }`}
-                    onClick={() => toggleSelection(selectedAspectRatio, ratio, setSelectedAspectRatio)}
-                  >
-                    {ratio}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-            
-            {/* Quality Selection */}
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-muted-foreground">品質</label>
-              <div className="flex flex-wrap gap-2">
-                {qualityOptions.map((quality) => (
-                  <Badge
-                    key={quality}
-                    variant={selectedQuality === quality ? "default" : "secondary"}
-                    className={`cursor-pointer transition-all hover:scale-105 ${
-                      selectedQuality === quality 
-                        ? "bg-accent text-accent-foreground glow-effect" 
-                        : "glass-card hover:border-accent/50"
-                    }`}
-                    onClick={() => toggleSelection(selectedQuality, quality, setSelectedQuality)}
-                  >
-                    {quality}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-            
-            {/* Mood Selection */}
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-muted-foreground">ムード</label>
-              <div className="flex flex-wrap gap-2">
-                {moodOptions.map((mood) => (
-                  <Badge
-                    key={mood}
-                    variant={selectedMood === mood ? "default" : "secondary"}
-                    className={`cursor-pointer transition-all hover:scale-105 ${
-                      selectedMood === mood 
-                        ? "bg-accent text-accent-foreground glow-effect" 
-                        : "glass-card hover:border-accent/50"
-                    }`}
-                    onClick={() => toggleSelection(selectedMood, mood, setSelectedMood)}
-                  >
-                    {mood}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-            
-            {/* Negative prompt input */}
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-muted-foreground">除外したい要素</label>
-              <Input 
-                placeholder="例：ぼやけ、低品質、暗い..." 
-                className="glass-card border-accent/30" 
-              />
-            </div>
-          </div>
-        )}
-
-        <Button 
-          onClick={handleGenerate} 
-          disabled={isGenerating || !prompt.trim()}
-          className="w-full"
-          variant="hero"
-          size="lg"
-        >
-          {isGenerating ? (
-            <>
-              <Sparkles className="w-4 h-4 animate-spin" />
-              生成中...
-            </>
-          ) : (
-            <>
-              <Wand2 className="w-4 h-4" />
-              画像を生成
-            </>
-          )}
-        </Button>
-      </CardContent>
-    </Card>
+          <Button 
+            onClick={handleGenerate} 
+            disabled={isGenerating || !prompt.trim()}
+            className="w-full text-sm sm:text-base"
+            variant="hero"
+            size="lg"
+          >
+            {isGenerating ? (
+              <>
+                <Sparkles className="w-4 h-4 animate-spin" />
+                生成中...
+              </>
+            ) : (
+              <>
+                <Wand2 className="w-4 h-4" />
+                画像を生成
+              </>
+            )}
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
   );
 };

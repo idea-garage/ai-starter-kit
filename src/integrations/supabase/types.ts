@@ -5440,6 +5440,45 @@ export type Database = {
           },
         ]
       }
+      fb_image_generations: {
+        Row: {
+          created_at: string | null
+          generation_mode: string | null
+          id: string
+          is_liked: boolean | null
+          prompt: string
+          tool_name: string | null
+          updated_at: string | null
+          url: string
+          user_id: string | null
+          visibility: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          generation_mode?: string | null
+          id: string
+          is_liked?: boolean | null
+          prompt: string
+          tool_name?: string | null
+          updated_at?: string | null
+          url: string
+          user_id?: string | null
+          visibility?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          generation_mode?: string | null
+          id?: string
+          is_liked?: boolean | null
+          prompt?: string
+          tool_name?: string | null
+          updated_at?: string | null
+          url?: string
+          user_id?: string | null
+          visibility?: string | null
+        }
+        Relationships: []
+      }
       skill_categories: {
         Row: {
           category_key: string

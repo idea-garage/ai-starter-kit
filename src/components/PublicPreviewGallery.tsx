@@ -3,34 +3,37 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Heart, Crown, Users, ArrowRight, Lock } from "lucide-react";
+import bgAurora from "@/assets/bg-aurora.jpg";
+import bgSea from "@/assets/bg-sea.jpg";
+import bgSky from "@/assets/bg-sky.jpg";
 interface PublicPreviewGalleryProps {
   onSignUp: () => void;
 }
 const featuredImages = [{
   id: "featured-1",
-  url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=800&fit=crop",
+  url: bgAurora,
   prompt: "光るキノコと幻想的な照明がある魔法の森",
   likes: 47,
   author: {
-    name: "桜井美咲",
+    name: "Misaki Sakurai",
     avatar: "🌸"
   }
 }, {
   id: "featured-2",
-  url: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=800&fit=crop",
+  url: bgSea,
   prompt: "星空の下で踊る妖精たち、月明かりの森",
   likes: 63,
   author: {
-    name: "佐藤光",
+    name: "Hikari Sato",
     avatar: "✨"
   }
 }, {
   id: "featured-3",
-  url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=800&fit=crop",
+  url: bgSky,
   prompt: "サイバーパンクの未来都市、ネオンライトが輝く夜景",
   likes: 32,
   author: {
-    name: "田中雄太",
+    name: "Yuta Tanaka",
     avatar: "🚀"
   }
 }];
@@ -114,20 +117,16 @@ export const PublicPreviewGallery = ({
       {/* Call to Action */}
       <div className="text-center space-y-4 max-w-lg mx-auto">
         <div className="glass-card p-6 border-accent/30">
-          <h3 className="text-xl font-bold mb-2">すべての作品を見るには</h3>
-          <p className="text-muted-foreground mb-4">
-            完全なギャラリーへのアクセス、作品の作成・共有には無料アカウントが必要です
+          <h3 className="text-xl font-bold mb-2">あなたの作品を作ろう</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            作品の生成・共有にはアカウントが必要です
           </p>
           <div className="space-y-3">
             <Button variant="hero" size="lg" className="w-full" onClick={onSignUp}>
-              無料でアカウント作成
+              アカウント作成
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
-            <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
-              <span>✨ 無制限生成</span>
-              <span>🎨 作品共有</span>
-              <span>❤️ いいね・コメント</span>
-            </div>
+
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { AuthPage } from "@/components/AuthPage";
 import { AppPage } from "@/pages/AppPage";
-import AuthService from "@/plugins/sugoude/bananano/services/auth.service";
+import { AuthService } from "@/plugins/base/services";
 import { useToast } from "@/components/ui/use-toast";
 import { Banana } from "lucide-react";
 import type { User } from '@supabase/supabase-js';
@@ -43,6 +43,7 @@ const Index = () => {
     toast({
       title: "ログアウトしました",
       description: "またお越しください",
+      duration: 3000, // 3秒で自動で閉じる
     });
   };
 
