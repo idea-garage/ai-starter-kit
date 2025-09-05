@@ -1,10 +1,19 @@
 /**
  * Resend Email Handler エッジファンクション
  * ユーザーIDを受け取ってuser_settings.emailを参照してメール送信
+ * カスタムコードで開発環境に応じたロジックを包含
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'supabase';
+import { 
+  getEnvironmentConfig, 
+  getTableName, 
+  getEmailSettings, 
+  beforeEmailSend, 
+  afterEmailSend, 
+  handleEmailError 
+} from './custom-code.ts';
 
 // Supabase設定
 const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
@@ -13,6 +22,9 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 // Resend API設定
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+
+// 環境設定を取得
+const config = getEnvironmentConfig();
 
 // メール送信リクエスト型定義
 interface EmailRequest {
@@ -58,15 +70,16 @@ async function getUserEmailAddress(userId: string): Promise<string | null> {
   }
 }
 
-// ユーザーのメール設定を取得
+// ユーザーのメール設定を取得（カスタムコードを使用）
 async function getUserEmailSettings(userId: string): Promise<{
   fromName?: string;
   fromDomain?: string;
   replyTo?: string;
 }> {
   try {
+    const tableName = getTableName('user_settings');
     const { data: userSettings, error } = await supabase
-      .from('user_settings')
+      .from(tableName)
       .select('email_from_name, email_from_domain, email_reply_to')
       .eq('id', userId)
       .single();
@@ -76,11 +89,8 @@ async function getUserEmailSettings(userId: string): Promise<{
       return {};
     }
 
-    return {
-      fromName: userSettings.email_from_name,
-      fromDomain: userSettings.email_from_domain,
-      replyTo: userSettings.email_reply_to
-    };
+    // カスタムコードで環境に応じた設定を適用
+    return getEmailSettings(userSettings, config);
   } catch (error) {
     console.error('メール設定取得エラー:', error);
     return {};
@@ -126,35 +136,14 @@ async function sendEmailViaResend(emailData: {
   }
 }
 
-// メール送信履歴を記録
+// メール送信履歴を記録（カスタムコードを使用）
 async function logEmailSent(
   userId: string,
   emailData: EmailRequest,
   result: { success: boolean; messageId?: string; error?: string }
 ): Promise<void> {
-  try {
-    await supabase
-      .from('email_history')
-      .insert({
-        user_id: userId,
-        resend_email_id: result.messageId || null,
-        recipient_email: emailData.to || '',
-        subject: emailData.subject,
-        content: emailData.html,
-        email_type: 'html',
-        status: result.success ? 'sent' : 'failed',
-        error_message: result.error || null,
-        sent_at: result.success ? new Date().toISOString() : null,
-        metadata: {
-          from_name: emailData.fromName,
-          from_domain: emailData.fromDomain,
-          reply_to: emailData.replyTo,
-          tags: emailData.tags
-        }
-      });
-  } catch (error) {
-    console.error('メール履歴記録エラー:', error);
-  }
+  // カスタムコードの後処理を実行
+  await afterEmailSend(userId, emailData, result, supabase, config);
 }
 
 // メイン処理
@@ -201,8 +190,8 @@ serve(async (req) => {
     const emailSettings = await getUserEmailSettings(emailRequest.userId);
 
     // 送信者情報を構築
-    const fromName = emailRequest.fromName || emailSettings.fromName || 'Bananano';
-    const fromDomain = emailRequest.fromDomain || emailSettings.fromDomain || 'noreply@bananano.com';
+    const fromName = emailRequest.fromName || emailSettings.fromName;
+    const fromDomain = emailRequest.fromDomain || emailSettings.fromDomain;
     const fromEmail = `${fromName} <${fromDomain}>`;
 
     // メール送信データを構築
@@ -213,11 +202,45 @@ serve(async (req) => {
       html: emailRequest.html,
       text: emailRequest.text,
       replyTo: emailRequest.replyTo || emailSettings.replyTo,
-      tags: emailRequest.tags
+      tags: emailRequest.tags,
+      fromName,
+      fromDomain
     };
 
+    // カスタムコードの前処理を実行
+    const preProcessResult = await beforeEmailSend(emailRequest.userId, emailData, supabase, config);
+    
+    if (!preProcessResult.shouldSend) {
+      if (preProcessResult.error) {
+        return new Response(
+          JSON.stringify({ error: preProcessResult.error }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      // 開発環境でスキップされた場合
+      return new Response(
+        JSON.stringify({
+          success: true,
+          messageId: 'dev-skipped',
+          recipient: recipientEmail,
+          message: '開発環境: メール送信をスキップしました'
+        }),
+        { 
+          status: 200,
+          headers: { 
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*'
+          }
+        }
+      );
+    }
+
+    // 修正されたデータを使用
+    const finalEmailData = preProcessResult.modifiedData || emailData;
+
     // Resend APIでメール送信
-    const result = await sendEmailViaResend(emailData);
+    const result = await sendEmailViaResend(finalEmailData);
 
     // 送信履歴を記録
     await logEmailSent(emailRequest.userId, emailRequest, result);
@@ -256,10 +279,15 @@ serve(async (req) => {
   } catch (error) {
     console.error('メール送信エラー:', error);
     
+    // カスタムコードでエラーハンドリング
+    const errorInfo = handleEmailError(error, config);
+    
     return new Response(
       JSON.stringify({
         success: false,
-        error: error instanceof Error ? error.message : 'Internal server error'
+        error: errorInfo.message,
+        shouldRetry: errorInfo.shouldRetry,
+        environment: config.environment
       }),
       { 
         status: 500,
