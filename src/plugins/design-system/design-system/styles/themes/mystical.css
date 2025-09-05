@@ -1,0 +1,102 @@
+/**
+ * Mystical テーマ（AI/テクノロジー感 - 紫系）
+ * TypeScriptテーマファイル: mystical.ts と同期
+ */
+
+:root {
+  /* プライマリカラー（紫系） */
+  --color-primary: hsl(270, 100%, 70%);
+  --color-primary-foreground: hsl(0, 0%, 98%);
+  --color-primary-600: hsl(270, 100%, 60%);
+  
+  /* アクセントカラー（紫系） */
+  --color-accent: hsl(280, 100%, 50%);
+  --color-accent-foreground: hsl(0, 0%, 98%);
+  
+  /* セカンダリカラー */
+  --color-secondary: hsl(240, 15%, 50%);
+  --color-secondary-foreground: hsl(0, 0%, 98%);
+  
+  /* 背景・テキスト */
+  --color-background: hsl(240, 15%, 8%);
+  --color-foreground: hsl(0, 0%, 98%);
+  --color-muted: hsl(240, 15%, 18%);
+  --color-muted-foreground: hsl(240, 8%, 70%);
+  
+  /* ボーダー・入力 */
+  --color-border: hsl(240, 15%, 50%);
+  --color-input: hsl(240, 15%, 50%);
+  --color-ring: hsl(270, 100%, 50%);
+  --color-placeholder: hsl(240, 8%, 40%);
+  
+  /* Tailwind用の変数（space-separated HSL） */
+  --accent: 280 100% 50%;
+  --accent-foreground: 0 0% 98%;
+  --border: 240 15% 50%;
+  --input: 240 15% 50%;
+  
+  /* セマンティックカラー */
+  --color-success: hsl(120, 100%, 50%);
+  --color-warning: hsl(45, 100%, 50%);
+  --color-error: hsl(0, 100%, 50%);
+  --color-info: hsl(200, 100%, 50%);
+  
+  /* エラー・成功の詳細色 */
+  --color-error-500: hsl(0, 100%, 50%);
+  --color-error-600: hsl(0, 100%, 50%);
+  --color-success-500: hsl(120, 100%, 50%);
+  --color-success-600: hsl(120, 100%, 50%);
+  --color-warning-500: hsl(45, 100%, 50%);
+  --color-warning-600: hsl(45, 100%, 50%);
+  --color-info-500: hsl(200, 100%, 50%);
+  --color-info-600: hsl(200, 100%, 50%);
+  
+  /* グラデーション */
+  --gradient-primary: linear-gradient(135deg, hsl(270, 100%, 50%) 0%, hsl(280, 100%, 50%) 100%);
+  --gradient-hero: linear-gradient(135deg, hsl(270, 100%, 25%) 0%, hsl(280, 100%, 35%) 50%, hsl(290, 100%, 45%) 100%);
+  
+  /* シャドウ・グロー */
+  --shadow-glow: 0 0 30px hsl(270, 100%, 75% / 0.4);
+  --shadow-card: 0 8px 32px hsl(240, 15%, 8% / 0.5);
+  
+  /* グラスモーフィズム */
+  --glass-bg: hsl(240, 15%, 18% / 0.8);
+  --glass-border: hsl(240, 15%, 30% / 0.3);
+}
+
+/* ライトモード対応 */
+[data-color-scheme="light"] {
+  --color-background: hsl(0, 0%, 100%);
+  --color-foreground: hsl(240, 10%, 3.9%);
+  --color-muted: hsl(240, 4.8%, 95.9%);
+  --color-muted-foreground: hsl(240, 3.8%, 46.1%);
+  --color-border: hsl(240, 5.9%, 90%);
+  --color-input: hsl(240, 5.9%, 90%);
+  --color-card: hsl(0, 0%, 100%);
+  --color-card-foreground: hsl(240, 10%, 3.9%);
+  --shadow-glass: 0 8px 32px hsl(240, 15%, 8% / 0.1);
+}
+
+[data-color-scheme="light"] {
+  --color-background: hsl(0, 0%, 100%);
+  --color-foreground: hsl(240, 15%, 8%);
+  --color-muted: hsl(240, 15%, 95%);
+  --color-muted-foreground: hsl(240, 8%, 30%);
+  --color-border: hsl(240, 15%, 80%);
+  --color-input: hsl(240, 15%, 80%);
+  --color-card: hsl(0, 0%, 100%);
+  --color-card-foreground: hsl(240, 15%, 8%);
+  --shadow-glass: 0 8px 32px hsl(240, 15%, 8% / 0.1);
+}
+
+[data-color-scheme="dark"] {
+  --color-background: hsl(240, 15%, 8%);
+  --color-foreground: hsl(0, 0%, 98%);
+  --color-muted: hsl(240, 15%, 18%);
+  --color-muted-foreground: hsl(240, 8%, 70%);
+  --color-border: hsl(240, 15%, 50%);
+  --color-input: hsl(240, 15%, 50%);
+  --color-card: hsl(240, 15%, 12%);
+  --color-card-foreground: hsl(0, 0%, 98%);
+  --shadow-glass: 0 8px 32px hsl(240, 15%, 8% / 0.5);
+}

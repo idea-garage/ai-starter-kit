@@ -1095,6 +1095,79 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_inquiries: {
+        Row: {
+          admin_response: string | null
+          category: string
+          created_at: string | null
+          id: string
+          message: string
+          metadata: Json | null
+          product_id: string | null
+          product_name: string | null
+          responded_at: string | null
+          responded_by: string | null
+          status: string
+          subject: string
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          admin_response?: string | null
+          category: string
+          created_at?: string | null
+          id?: string
+          message: string
+          metadata?: Json | null
+          product_id?: string | null
+          product_name?: string | null
+          responded_at?: string | null
+          responded_by?: string | null
+          status?: string
+          subject: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          admin_response?: string | null
+          category?: string
+          created_at?: string | null
+          id?: string
+          message?: string
+          metadata?: Json | null
+          product_id?: string | null
+          product_name?: string | null
+          responded_at?: string | null
+          responded_by?: string | null
+          status?: string
+          subject?: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_inquiries_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_inquiries_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_inquiries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_links: {
         Row: {
           created_at: string | null
@@ -2034,6 +2107,215 @@ export type Database = {
             columns: ["proposal_id"]
             isOneToOne: false
             referencedRelation: "development_proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      discount_patterns: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      discount_stages: {
+        Row: {
+          created_at: string | null
+          discount_type: string
+          discount_value: number
+          id: string
+          is_active: boolean | null
+          pattern_id: string
+          stage_name: string
+          stage_order: number
+          threshold_count: number
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          discount_type: string
+          discount_value: number
+          id?: string
+          is_active?: boolean | null
+          pattern_id: string
+          stage_name: string
+          stage_order: number
+          threshold_count: number
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          discount_type?: string
+          discount_value?: number
+          id?: string
+          is_active?: boolean | null
+          pattern_id?: string
+          stage_name?: string
+          stage_order?: number
+          threshold_count?: number
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discount_stages_pattern_id_fkey"
+            columns: ["pattern_id"]
+            isOneToOne: false
+            referencedRelation: "discount_patterns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      discount_usage_history: {
+        Row: {
+          applied_at: string | null
+          discount_amount: number
+          final_price: number
+          id: string
+          original_price: number
+          pattern_id: string
+          payment_intent_id: string | null
+          product_id: string
+          stage_id: string
+          user_id: string | null
+        }
+        Insert: {
+          applied_at?: string | null
+          discount_amount: number
+          final_price: number
+          id?: string
+          original_price: number
+          pattern_id: string
+          payment_intent_id?: string | null
+          product_id: string
+          stage_id: string
+          user_id?: string | null
+        }
+        Update: {
+          applied_at?: string | null
+          discount_amount?: number
+          final_price?: number
+          id?: string
+          original_price?: number
+          pattern_id?: string
+          payment_intent_id?: string | null
+          product_id?: string
+          stage_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discount_usage_history_pattern_id_fkey"
+            columns: ["pattern_id"]
+            isOneToOne: false
+            referencedRelation: "discount_patterns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discount_usage_history_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discount_usage_history_stage_id_fkey"
+            columns: ["stage_id"]
+            isOneToOne: false
+            referencedRelation: "discount_stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fb_image_generations: {
+        Row: {
+          created_at: string | null
+          generation_mode: string
+          id: string
+          is_liked: boolean | null
+          model_name: string | null
+          prompt: string
+          provider: string | null
+          tool_name: string | null
+          updated_at: string | null
+          url: string
+          user_id: string | null
+          visibility: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          generation_mode: string
+          id: string
+          is_liked?: boolean | null
+          model_name?: string | null
+          prompt: string
+          provider?: string | null
+          tool_name?: string | null
+          updated_at?: string | null
+          url: string
+          user_id?: string | null
+          visibility?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          generation_mode?: string
+          id?: string
+          is_liked?: boolean | null
+          model_name?: string | null
+          prompt?: string
+          provider?: string | null
+          tool_name?: string | null
+          updated_at?: string | null
+          url?: string
+          user_id?: string | null
+          visibility?: string | null
+        }
+        Relationships: []
+      }
+      fb_image_likes: {
+        Row: {
+          created_at: string | null
+          id: string
+          image_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          image_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          image_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fb_image_likes_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "fb_image_generations"
             referencedColumns: ["id"]
           },
         ]
@@ -3278,6 +3560,142 @@ export type Database = {
           },
         ]
       }
+      notification_history: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          id: string
+          metadata: Json | null
+          recipient_email: string
+          sent_at: string | null
+          status: string
+          subject: string
+          template_id: string
+          template_name: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          recipient_email: string
+          sent_at?: string | null
+          status?: string
+          subject: string
+          template_id: string
+          template_name: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          recipient_email?: string
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          template_id?: string
+          template_name?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_settings: {
+        Row: {
+          created_at: string | null
+          download_notifications: boolean
+          email_notifications: boolean
+          id: string
+          inquiry_notifications: boolean
+          license_notifications: boolean
+          product_update_notifications: boolean
+          purchase_notifications: boolean
+          quote_notifications: boolean
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          download_notifications?: boolean
+          email_notifications?: boolean
+          id?: string
+          inquiry_notifications?: boolean
+          license_notifications?: boolean
+          product_update_notifications?: boolean
+          purchase_notifications?: boolean
+          quote_notifications?: boolean
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          download_notifications?: boolean
+          email_notifications?: boolean
+          id?: string
+          inquiry_notifications?: boolean
+          license_notifications?: boolean
+          product_update_notifications?: boolean
+          purchase_notifications?: boolean
+          quote_notifications?: boolean
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_templates: {
+        Row: {
+          created_at: string | null
+          html_content: string
+          id: string
+          is_active: boolean
+          subject: string
+          template_name: string
+          template_type: string
+          text_content: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          html_content: string
+          id?: string
+          is_active?: boolean
+          subject: string
+          template_name: string
+          template_type: string
+          text_content?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          html_content?: string
+          id?: string
+          is_active?: boolean
+          subject?: string
+          template_name?: string
+          template_type?: string
+          text_content?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           created_at: string | null
@@ -3457,6 +3875,48 @@ export type Database = {
         }
         Relationships: []
       }
+      product_discount_applications: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          pattern_id: string
+          product_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          pattern_id: string
+          product_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          pattern_id?: string
+          product_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_discount_applications_pattern_id_fkey"
+            columns: ["pattern_id"]
+            isOneToOne: false
+            referencedRelation: "discount_patterns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_discount_applications_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_platform_types: {
         Row: {
           created_at: string | null
@@ -3584,6 +4044,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_purchases_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       product_secret_files: {
@@ -3637,6 +4104,7 @@ export type Database = {
           id: string
           is_featured: boolean | null
           is_official: boolean | null
+          is_only_inquire: boolean
           max_sales_count: number | null
           name: string
           owner_id: string
@@ -3665,6 +4133,7 @@ export type Database = {
           id?: string
           is_featured?: boolean | null
           is_official?: boolean | null
+          is_only_inquire?: boolean
           max_sales_count?: number | null
           name: string
           owner_id?: string
@@ -3693,6 +4162,7 @@ export type Database = {
           id?: string
           is_featured?: boolean | null
           is_official?: boolean | null
+          is_only_inquire?: boolean
           max_sales_count?: number | null
           name?: string
           owner_id?: string
@@ -3718,6 +4188,13 @@ export type Database = {
             columns: ["genre_id"]
             isOneToOne: false
             referencedRelation: "m_genres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -5440,45 +5917,6 @@ export type Database = {
           },
         ]
       }
-      fb_image_generations: {
-        Row: {
-          created_at: string | null
-          generation_mode: string | null
-          id: string
-          is_liked: boolean | null
-          prompt: string
-          tool_name: string | null
-          updated_at: string | null
-          url: string
-          user_id: string | null
-          visibility: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          generation_mode?: string | null
-          id: string
-          is_liked?: boolean | null
-          prompt: string
-          tool_name?: string | null
-          updated_at?: string | null
-          url: string
-          user_id?: string | null
-          visibility?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          generation_mode?: string | null
-          id?: string
-          is_liked?: boolean | null
-          prompt?: string
-          tool_name?: string | null
-          updated_at?: string | null
-          url?: string
-          user_id?: string | null
-          visibility?: string | null
-        }
-        Relationships: []
-      }
       skill_categories: {
         Row: {
           category_key: string
@@ -6798,8 +7236,91 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_discount: {
+        Args: {
+          p_payment_intent_id?: string
+          p_product_id: string
+          p_user_id: string
+        }
+        Returns: {
+          discount_amount: number
+          final_price: number
+          message: string
+          success: boolean
+        }[]
+      }
+      apply_product_discount: {
+        Args: {
+          p_payment_intent_id?: string
+          p_product_id: string
+          p_user_id: string
+        }
+        Returns: {
+          discount_amount: number
+          final_price: number
+          message: string
+          pattern_name: string
+          stage_name: string
+          success: boolean
+        }[]
+      }
+      apply_staged_discount: {
+        Args: {
+          p_payment_intent_id?: string
+          p_product_id: string
+          p_user_id: string
+        }
+        Returns: {
+          discount_amount: number
+          final_price: number
+          message: string
+          pattern_name: string
+          stage_name: string
+          success: boolean
+        }[]
+      }
+      calculate_product_discount_price: {
+        Args: { p_product_id: string }
+        Returns: {
+          discount_amount: number
+          final_price: number
+          original_price: number
+          pattern_name: string
+          remaining_count: number
+          stage_name: string
+        }[]
+      }
+      calculate_product_price: {
+        Args: { p_product_id: string; p_user_id?: string }
+        Returns: {
+          discount_amount: number
+          discount_name: string
+          final_price: number
+          original_price: number
+          remaining_count: number
+        }[]
+      }
+      calculate_staged_discount_price: {
+        Args: { p_product_id: string; p_user_id?: string }
+        Returns: {
+          discount_amount: number
+          final_price: number
+          original_price: number
+          pattern_name: string
+          remaining_count: number
+          stage_name: string
+        }[]
+      }
       can_post_to_project: {
         Args: { project_id: string; user_id: string }
+        Returns: boolean
+      }
+      cleanup_old_secret_files: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      copy_discount_pattern_to_product: {
+        Args: { p_pattern_id: string; p_product_id: string }
         Returns: boolean
       }
       format_file_size: {
@@ -6813,6 +7334,16 @@ export type Database = {
       get_daily_credits_status: {
         Args: { p_date?: string }
         Returns: Json
+      }
+      get_product_discount_usage: {
+        Args: { p_product_id: string }
+        Returns: {
+          remaining_count: number
+          stage_id: string
+          stage_name: string
+          threshold_count: number
+          used_count: number
+        }[]
       }
       is_app_admin: {
         Args: Record<PropertyKey, never>

@@ -216,7 +216,7 @@ export const IterativeEditor: React.FC = () => {
                     )}
                     onClick={() => handleStepSelect(step.id)}
                   />
-                  <div className="absolute -top-2 -left-2 bg-green-500 text-white text-xs px-1 rounded">
+                  <div className="absolute -top-2 -left-2 bg-primary text-white text-xs px-1 rounded">
                     {index + 1}
                   </div>
                   <div className="absolute -top-2 -right-2">

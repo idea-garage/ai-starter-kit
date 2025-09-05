@@ -44,7 +44,7 @@ export const BanananoHeader: React.FC<BanananoHeaderProps> = ({
               onClick={onNavigateToHistory}
               className={`px-3 py-2 text-sm font-medium rounded-md transition-colors ${
                 currentPage === 'history'
-                  ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
+                  ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary'
                   : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
               }`}
             >

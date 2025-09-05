@@ -4,7 +4,9 @@
 
 export { ImageGenerationService } from './image-generation.service';
 export { AuthService } from '../../base/services';
-export { default as StorageService } from './storage.service';
+export { StorageService } from './storage.service';
+export { ImageMetadataService } from './image-metadata.service';
+export { ImageService } from './image.service';
 
 // 便利なエクスポート
 export { imageGenerationService } from './image-generation.service';

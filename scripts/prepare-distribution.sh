@@ -35,7 +35,10 @@ zip -r "$ZIP_NAME" . \
     -x "*.local" \
     -x ".vscode/*" \
     -x ".cursor/*" \
-    -x ".idea/*"
+    -x ".idea/*" \
+    -x "src/plugins/design-system/*" \
+    -x "supabase/schemas/*" \
+    -x "supabase/seeds/*" \
 
 echo "✅ 配布用zipファイルを作成しました: $ZIP_NAME"
 echo "📁 ファイルサイズ: $(du -h "$ZIP_NAME" | cut -f1)"

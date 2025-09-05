@@ -1,6 +1,6 @@
 import React from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import { Badge } from '@/features/shared/ui/badge';
+import { Input } from '@/features/shared/ui/input';
 import { Settings2, ChevronDown, ChevronRight } from 'lucide-react';
 
 interface StyleSettingsProps {

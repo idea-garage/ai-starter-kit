@@ -411,7 +411,7 @@ export const InputOutputPage: React.FC<InputOutputPageProps> = ({
                     
                     <button
                       onClick={onNavigateToHistory}
-                      className="px-4 sm:px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center w-full sm:w-auto"
+                      className="px-4 sm:px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/80 transition-colors flex items-center justify-center w-full sm:w-auto"
                     >
                       <span className="mr-2">📚</span>
                       履歴管理
