@@ -55,6 +55,12 @@ CREATE TABLE IF NOT EXISTS email_stats (
   UNIQUE(user_id, date)
 );
 
+-- user_settingsテーブルにメール設定カラムを追加
+ALTER TABLE user_settings 
+ADD COLUMN IF NOT EXISTS email_from_name TEXT,
+ADD COLUMN IF NOT EXISTS email_from_domain TEXT,
+ADD COLUMN IF NOT EXISTS email_reply_to TEXT;
+
 -- インデックス作成
 CREATE INDEX IF NOT EXISTS idx_email_history_user_id ON email_history(user_id);
 CREATE INDEX IF NOT EXISTS idx_email_history_resend_email_id ON email_history(resend_email_id);

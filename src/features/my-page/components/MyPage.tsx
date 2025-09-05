@@ -38,6 +38,9 @@ interface UserSettings {
   display_currency: string;
   onboarding_completed: boolean;
   is_app_admin: boolean;
+  email_from_name?: string;
+  email_from_domain?: string;
+  email_reply_to?: string;
   created_at: string;
   updated_at: string;
 }
@@ -134,6 +137,9 @@ export const MyPage: React.FC = () => {
           marketing_emails: settings.marketing_emails,
           theme_preference: settings.theme_preference,
           language_preference: settings.language_preference,
+          email_from_name: settings.email_from_name,
+          email_from_domain: settings.email_from_domain,
+          email_reply_to: settings.email_reply_to,
           updated_at: new Date().toISOString()
         })
         .eq('id', settings.id);
@@ -286,6 +292,48 @@ export const MyPage: React.FC = () => {
 
             <Button onClick={updateSettings} disabled={saving} className="w-full">
               {saving ? '保存中...' : '設定を保存'}
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* メール設定 */}
+        <Card>
+          <CardHeader>
+            <CardTitle>メール設定</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="email_from_name">送信者名</Label>
+              <Input
+                id="email_from_name"
+                value={settings.email_from_name || ''}
+                onChange={(e) => setSettings({ ...settings, email_from_name: e.target.value })}
+                placeholder="Bananano"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="email_from_domain">送信ドメイン</Label>
+              <Input
+                id="email_from_domain"
+                value={settings.email_from_domain || ''}
+                onChange={(e) => setSettings({ ...settings, email_from_domain: e.target.value })}
+                placeholder="noreply@bananano.com"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="email_reply_to">返信先</Label>
+              <Input
+                id="email_reply_to"
+                value={settings.email_reply_to || ''}
+                onChange={(e) => setSettings({ ...settings, email_reply_to: e.target.value })}
+                placeholder="support@bananano.com"
+              />
+            </div>
+
+            <Button onClick={updateSettings} disabled={saving} className="w-full">
+              {saving ? '保存中...' : 'メール設定を保存'}
             </Button>
           </CardContent>
         </Card>
