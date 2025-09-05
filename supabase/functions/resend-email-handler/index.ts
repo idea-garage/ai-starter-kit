@@ -1,7 +1,7 @@
 /**
  * Resend Email Handler エッジファンクション
  * ユーザーIDを受け取ってuser_settings.emailを参照してメール送信
- * カスタムコードで開発環境に応じたロジックを包含
+ * 送信キュー（notificationsテーブル）を使用してリトライ・レートリミット対応
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
@@ -10,7 +10,8 @@ import { getEnvironmentConfig, getEmailSettings } from './config.ts';
 import { 
   beforeEmailSend, 
   afterEmailSend, 
-  handleEmailError 
+  handleEmailError,
+  checkRateLimit
 } from './custom-code.ts';
 
 // Supabase設定
@@ -37,6 +38,25 @@ interface EmailRequest {
   tags?: Record<string, string>;
 }
 
+// 通知レコード型定義
+interface NotificationRecord {
+  id: string;
+  user_id: string;
+  type: string;
+  recipient_email: string;
+  recipient_name?: string;
+  subject: string;
+  content: string;
+  email_type: string;
+  status: string;
+  priority: string;
+  retry_count: number;
+  max_retries: number;
+  retry_at?: string;
+  rate_limit_key?: string;
+  metadata: any;
+}
+
 // ユーザーのメールアドレスを取得
 async function getUserEmailAddress(userId: string): Promise<string | null> {
   try {
@@ -51,13 +71,7 @@ async function getUserEmailAddress(userId: string): Promise<string | null> {
       return null;
     }
 
-    // email_notificationが設定されている場合はそれを使用
-    if (userSettings.email_notification) {
-      return userSettings.email_notification;
-    }
-
-    // email_notificationがない場合はemailを使用
-    if (userSettings.email) {
+    if (userSettings && userSettings.email_notification === 'enabled') {
       return userSettings.email;
     }
 
@@ -68,231 +82,339 @@ async function getUserEmailAddress(userId: string): Promise<string | null> {
   }
 }
 
-// ユーザーのメール設定を取得（カスタムコードを使用）
-async function getUserEmailSettings(userId: string): Promise<{
-  fromName?: string;
-  fromDomain?: string;
-  replyTo?: string;
-}> {
+// 送信キューに追加
+async function addToQueue(request: EmailRequest): Promise<{ success: boolean; queueId?: string; error?: string }> {
   try {
-    const { data: userSettings, error } = await supabase
-      .from('user_settings')
-      .select('email_from_name, email_from_domain, email_reply_to')
-      .eq('id', userId)
+    // ユーザーのメールアドレスを取得
+    const userEmail = await getUserEmailAddress(request.userId);
+    if (!userEmail) {
+      return { success: false, error: 'ユーザーのメールアドレスが見つかりません' };
+    }
+
+    // 送信先を決定
+    const recipientEmail = request.to || userEmail;
+
+    // レートリミットキー生成（ユーザーID + 時間枠）
+    const now = new Date();
+    const timeWindow = Math.floor(now.getTime() / (60 * 1000)); // 1分枠
+    const rateLimitKey = `${request.userId}_${timeWindow}`;
+
+    // 通知レコード作成
+    const notificationData = {
+      user_id: request.userId,
+      type: 'email',
+      recipient_email: recipientEmail,
+      recipient_name: request.tags?.recipient_name,
+      subject: request.subject,
+      content: request.html,
+      email_type: 'html',
+      status: 'pending',
+      priority: request.tags?.priority || 'normal',
+      retry_count: 0,
+      max_retries: 3,
+      rate_limit_key: rateLimitKey,
+      metadata: {
+        text: request.text,
+        fromName: request.fromName,
+        fromDomain: request.fromDomain,
+        replyTo: request.replyTo,
+        tags: request.tags
+      }
+    };
+
+    const { data, error } = await supabase
+      .from('notifications')
+      .insert(notificationData)
+      .select('id')
       .single();
 
     if (error) {
-      console.error('メール設定取得エラー:', error);
-      return {};
+      throw new Error(`キュー追加エラー: ${error.message}`);
     }
 
-    // カスタムコードで環境に応じた設定を適用
-    return getEmailSettings(userSettings, config);
+    return { 
+      success: true, 
+      queueId: data.id,
+      error: undefined 
+    };
+
   } catch (error) {
-    console.error('メール設定取得エラー:', error);
-    return {};
-  }
-}
-
-// Resend APIでメール送信
-async function sendEmailViaResend(emailData: {
-  from: string;
-  to: string;
-  subject: string;
-  html: string;
-  text?: string;
-  replyTo?: string;
-  tags?: Record<string, string>;
-}): Promise<{ success: boolean; messageId?: string; error?: string }> {
-  if (!RESEND_API_KEY) {
-    return { success: false, error: 'Resend API key is missing' };
-  }
-
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${RESEND_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(emailData)
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      return { success: false, error: `Resend API error: ${errorData.message}` };
-    }
-
-    const result = await response.json();
-    return { success: true, messageId: result.id };
-  } catch (error) {
+    console.error('キュー追加エラー:', error);
     return { 
       success: false, 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+      error: error instanceof Error ? error.message : '不明なエラーが発生しました' 
     };
   }
 }
 
-// メール送信履歴を記録（カスタムコードを使用）
-async function logEmailSent(
-  userId: string,
-  emailData: EmailRequest,
-  result: { success: boolean; messageId?: string; error?: string }
-): Promise<void> {
-  // カスタムコードの後処理を実行
-  await afterEmailSend(userId, emailData, result, supabase, config);
+// 送信キューから処理
+async function processQueue(): Promise<{ processed: number; errors: number }> {
+  let processed = 0;
+  let errors = 0;
+
+  try {
+    // 処理対象の通知を取得（pending, retry状態で、retry_atが現在時刻以前）
+    const now = new Date().toISOString();
+    const { data: notifications, error } = await supabase
+      .from('notifications')
+      .select('*')
+      .eq('type', 'email')
+      .in('status', ['pending', 'retry'])
+      .or(`retry_at.is.null,retry_at.lte.${now}`)
+      .order('priority', { ascending: false })
+      .order('created_at', { ascending: true })
+      .limit(10); // 一度に処理する件数を制限
+
+    if (error) {
+      console.error('キュー取得エラー:', error);
+      return { processed: 0, errors: 1 };
+    }
+
+    if (!notifications || notifications.length === 0) {
+      return { processed: 0, errors: 0 };
+    }
+
+    // 各通知を処理
+    for (const notification of notifications) {
+      try {
+        // レートリミットチェック
+        const rateLimitPassed = await checkRateLimit(notification.user_id, notification.rate_limit_key);
+        if (!rateLimitPassed) {
+          // レートリミットに引っかかった場合、retry_atを更新
+          const retryAt = new Date(Date.now() + 60 * 1000).toISOString(); // 1分後
+          await supabase
+            .from('notifications')
+            .update({ retry_at: retryAt })
+            .eq('id', notification.id);
+          continue;
+        }
+
+        // ステータスをprocessingに更新
+        await supabase
+          .from('notifications')
+          .update({ status: 'processing' })
+          .eq('id', notification.id);
+
+        // メール送信
+        const result = await sendEmailFromNotification(notification);
+        
+        if (result.success) {
+          // 送信成功
+          await supabase
+            .from('notifications')
+            .update({
+              status: 'sent',
+              sent_at: new Date().toISOString(),
+              resend_email_id: result.messageId,
+              error_message: null
+            })
+            .eq('id', notification.id);
+          processed++;
+        } else {
+          // 送信失敗
+          await handleSendFailure(notification, result.error || '送信失敗');
+          errors++;
+        }
+
+      } catch (error) {
+        console.error(`通知処理エラー (ID: ${notification.id}):`, error);
+        await handleSendFailure(notification, error instanceof Error ? error.message : '不明なエラー');
+        errors++;
+      }
+    }
+
+  } catch (error) {
+    console.error('キュー処理エラー:', error);
+    errors++;
+  }
+
+  return { processed, errors };
+}
+
+// 通知からメール送信
+async function sendEmailFromNotification(notification: NotificationRecord): Promise<{ success: boolean; messageId?: string; error?: string }> {
+  try {
+    // カスタムコード: 送信前処理
+    const request: EmailRequest = {
+      userId: notification.user_id,
+      to: notification.recipient_email,
+      subject: notification.subject,
+      html: notification.content,
+      text: notification.metadata?.text,
+      fromName: notification.metadata?.fromName,
+      fromDomain: notification.metadata?.fromDomain,
+      replyTo: notification.metadata?.replyTo,
+      tags: notification.metadata?.tags
+    };
+
+    const preProcessResult = await beforeEmailSend(request);
+    if (!preProcessResult.shouldSend) {
+      return { success: false, error: preProcessResult.reason || '送信がキャンセルされました' };
+    }
+
+    // Resendクライアント初期化
+    const resend = new Resend(RESEND_API_KEY);
+
+    // 送信者設定を取得
+    const emailSettings = await getEmailSettings(notification.user_id);
+
+    // メール送信
+    const { data, error } = await resend.emails.send({
+      from: `${emailSettings.fromName} <${emailSettings.fromDomain}>`,
+      to: [notification.recipient_email],
+      subject: config.emailContent.prefix + notification.subject,
+      html: notification.content,
+      text: notification.metadata?.text,
+      reply_to: emailSettings.replyTo,
+      tags: notification.metadata?.tags || []
+    });
+
+    if (error) {
+      throw new Error(`Resend API エラー: ${error.message}`);
+    }
+
+    // カスタムコード: 送信後処理
+    await afterEmailSend(request, data?.id, true);
+
+    return { 
+      success: true, 
+      messageId: data?.id,
+      error: undefined 
+    };
+
+  } catch (error) {
+    console.error('メール送信エラー:', error);
+    
+    // カスタムコード: エラー処理
+    const request: EmailRequest = {
+      userId: notification.user_id,
+      to: notification.recipient_email,
+      subject: notification.subject,
+      html: notification.content,
+      text: notification.metadata?.text,
+      fromName: notification.metadata?.fromName,
+      fromDomain: notification.metadata?.fromDomain,
+      replyTo: notification.metadata?.replyTo,
+      tags: notification.metadata?.tags
+    };
+    await handleEmailError(request, error);
+
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : '不明なエラーが発生しました' 
+    };
+  }
+}
+
+// 送信失敗処理
+async function handleSendFailure(notification: NotificationRecord, errorMessage: string) {
+  const newRetryCount = notification.retry_count + 1;
+  
+  if (newRetryCount >= notification.max_retries) {
+    // 最大リトライ回数に達した場合
+    await supabase
+      .from('notifications')
+      .update({
+        status: 'failed',
+        error_message: errorMessage,
+        retry_count: newRetryCount
+      })
+      .eq('id', notification.id);
+  } else {
+    // リトライする場合
+    const retryDelay = Math.pow(2, newRetryCount) * 60 * 1000; // 指数バックオフ（分単位）
+    const retryAt = new Date(Date.now() + retryDelay).toISOString();
+    
+    await supabase
+      .from('notifications')
+      .update({
+        status: 'retry',
+        retry_count: newRetryCount,
+        retry_at: retryAt,
+        error_message: errorMessage
+      })
+      .eq('id', notification.id);
+  }
 }
 
 // メイン処理
 serve(async (req) => {
   // CORS対応
   if (req.method === 'OPTIONS') {
-    return new Response('ok', {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-        'Access-Control-Allow-Methods': 'POST, OPTIONS'
-      }
-    });
-  }
-
-  if (req.method !== 'POST') {
-    return new Response('Method not allowed', { status: 405 });
+    return new Response('ok', { headers: corsHeaders });
   }
 
   try {
-    const emailRequest: EmailRequest = await req.json();
+    const { action, ...requestData } = await req.json();
 
-    // 必須パラメータの検証
-    if (!emailRequest.userId || !emailRequest.subject || !emailRequest.html) {
+    if (action === 'send') {
+      // メール送信リクエスト
+      const emailRequest: EmailRequest = requestData;
+      
+      if (!emailRequest.userId || !emailRequest.subject || !emailRequest.html) {
+        return new Response(
+          JSON.stringify({ error: 'userId, subject, html は必須です' }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // 送信キューに追加
+      const queueResult = await addToQueue(emailRequest);
+      
+      if (queueResult.success) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            queueId: queueResult.queueId,
+            message: 'メール送信をキューに追加しました'
+          }),
+          { 
+            status: 200,
+            headers: { 
+              'Content-Type': 'application/json',
+              'Access-Control-Allow-Origin': '*'
+            }
+          }
+        );
+      } else {
+        return new Response(
+          JSON.stringify({ error: queueResult.error }),
+          { status: 500, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+    } else if (action === 'process') {
+      // キュー処理（バッチ処理用）
+      const result = await processQueue();
+      
       return new Response(
-        JSON.stringify({ error: 'userId, subject, htmlは必須です' }),
+        JSON.stringify({
+          success: true,
+          processed: result.processed,
+          errors: result.errors,
+          message: `処理完了: ${result.processed}件送信, ${result.errors}件エラー`
+        }),
+        { 
+          status: 200,
+          headers: { 
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*'
+          }
+        }
+      );
+
+    } else {
+      return new Response(
+        JSON.stringify({ error: '無効なアクションです' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
-    // 送信先メールアドレスを決定
-    let recipientEmail = emailRequest.to;
-    if (!recipientEmail) {
-      recipientEmail = await getUserEmailAddress(emailRequest.userId);
-      if (!recipientEmail) {
-        return new Response(
-          JSON.stringify({ error: 'ユーザーのメールアドレスが見つかりません' }),
-          { status: 404, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
-    }
-
-    // ユーザーのメール設定を取得
-    const emailSettings = await getUserEmailSettings(emailRequest.userId);
-
-    // 送信者情報を構築
-    const fromName = emailRequest.fromName || emailSettings.fromName;
-    const fromDomain = emailRequest.fromDomain || emailSettings.fromDomain;
-    const fromEmail = `${fromName} <${fromDomain}>`;
-
-    // メール送信データを構築
-    const emailData = {
-      from: fromEmail,
-      to: recipientEmail,
-      subject: emailRequest.subject,
-      html: emailRequest.html,
-      text: emailRequest.text,
-      replyTo: emailRequest.replyTo || emailSettings.replyTo,
-      tags: emailRequest.tags,
-      fromName,
-      fromDomain
-    };
-
-    // カスタムコードの前処理を実行
-    const preProcessResult = await beforeEmailSend(emailRequest.userId, emailData, supabase, config);
-    
-    if (!preProcessResult.shouldSend) {
-      if (preProcessResult.error) {
-        return new Response(
-          JSON.stringify({ error: preProcessResult.error }),
-          { status: 400, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
-      
-      // テスト環境でスキップされた場合
-      return new Response(
-        JSON.stringify({
-          success: true,
-          messageId: 'test-skipped',
-          recipient: recipientEmail,
-          message: 'テスト環境: メール送信をスキップしました'
-        }),
-        { 
-          status: 200,
-          headers: { 
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*'
-          }
-        }
-      );
-    }
-
-    // 修正されたデータを使用
-    const finalEmailData = preProcessResult.modifiedData || emailData;
-
-    // Resend APIでメール送信
-    const result = await sendEmailViaResend(finalEmailData);
-
-    // 送信履歴を記録
-    await logEmailSent(emailRequest.userId, emailRequest, result);
-
-    if (result.success) {
-      return new Response(
-        JSON.stringify({
-          success: true,
-          messageId: result.messageId,
-          recipient: recipientEmail
-        }),
-        { 
-          status: 200,
-          headers: { 
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*'
-          }
-        }
-      );
-    } else {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: result.error
-        }),
-        { 
-          status: 500,
-          headers: { 
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*'
-          }
-        }
-      );
-    }
-
   } catch (error) {
-    console.error('メール送信エラー:', error);
-    
-    // カスタムコードでエラーハンドリング
-    const errorInfo = handleEmailError(error, config);
-    
+    console.error('エッジファンクションエラー:', error);
     return new Response(
-      JSON.stringify({
-        success: false,
-        error: errorInfo.message,
-        shouldRetry: errorInfo.shouldRetry,
-        environment: config.environment
-      }),
-      { 
-        status: 500,
-        headers: { 
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*'
-        }
-      }
+      JSON.stringify({ error: 'サーバーエラーが発生しました' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } }
     );
   }
 });

@@ -44,15 +44,23 @@ async function verifyUser(userId: string): Promise<boolean> {
   }
 }
 
+
+// テーブルは stripe_payments など
+// subscriptions
+
+
 // Stripe顧客を作成または取得
+
+// user_settings.stripe_customer_id を利用すること
+// DBにあっても実際にStripe顧客が消えていれば作成
 async function getOrCreateStripeCustomer(userId: string, email?: string): Promise<string> {
   try {
     // 既存のStripe顧客を検索
-    const { data: existingCustomer } = await supabase
-      .from('stripe_customers')
-      .select('stripe_customer_id')
-      .eq('user_id', userId)
-      .single();
+    // const { data: existingCustomer } = await supabase
+    //   .from('stripe_customers')
+    //   .select('stripe_customer_id')
+    //   .eq('user_id', userId)
+    //   .single();
 
     if (existingCustomer) {
       return existingCustomer.stripe_customer_id;
