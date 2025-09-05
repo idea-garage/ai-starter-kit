@@ -1,0 +1,9 @@
+{
+  "name": "user-auth",
+  "version": "1.0.0",
+  "description": "ユーザー認証・マイページプラグイン",
+  "main": "index.ts",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0"
+  }
+}

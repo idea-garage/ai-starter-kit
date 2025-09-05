@@ -1,37 +1,22 @@
-// Stripe決済プラグインのエクスポート
+/**
+ * Stripe決済プラグイン
+ * 決済・サブスクリプション機能を提供
+ */
 
-export { StripeService } from './services/stripe.service';
-export { PaymentService } from './services/payment.service';
-export { PaymentButton } from './components/PaymentButton';
-export { SubscriptionCard } from './components/SubscriptionCard';
+export { PaymentService } from './services/payment.service.ts';
+export { SubscriptionService } from './services/subscription.service.ts';
+export { ProductService } from './services/product.service.ts';
 
-// 型定義のエクスポート
+export { PaymentForm } from './components/PaymentForm.tsx';
+export { SubscriptionForm } from './components/SubscriptionForm.tsx';
+
 export type {
-  PaymentMethod,
-  PaymentStatus,
-  Currency,
-  PaymentItem,
   PaymentRequest,
   PaymentResponse,
-  Subscription,
-  CreateSubscriptionRequest,
-  BillingHistory,
-  StripeConfig,
-  PaymentError
-} from './types/payment-types';
-
-// プラグイン設定
-export const pluginConfig = {
-  name: 'stripe-payment',
-  version: '1.0.0',
-  description: 'Stripe決済プラグイン',
-  dependencies: ['base'],
-  services: {
-    stripe: './services/stripe.service.ts',
-    payment: './services/payment.service.ts'
-  },
-  components: {
-    ui: ['PaymentButton', 'SubscriptionCard'],
-    common: ['PaymentStatus', 'BillingHistory']
-  }
-};
+  PaymentHistory,
+  SubscriptionRequest,
+  SubscriptionResponse,
+  SubscriptionHistory,
+  ProductInfo,
+  PlanInfo
+} from './types.ts';

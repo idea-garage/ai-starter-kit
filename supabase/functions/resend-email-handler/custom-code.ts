@@ -3,7 +3,8 @@
  * シンプルな環境管理とカスタムロジック
  */
 
-import { EnvironmentConfig, shouldSendEmail, adjustEmailContent } from './config.ts';
+import { EMAIL_RATE_LIMIT, type Environment } from '../_shared/constants.ts';
+import { supabaseService } from '../_shared/supabase.ts';
 
 // レート制限チェック
 export async function checkRateLimit(
@@ -11,25 +12,18 @@ export async function checkRateLimit(
   rateLimitKey: string
 ): Promise<boolean> {
   try {
-    const { createClient } = await import('supabase');
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const env = (Deno.env.get('ENVIRONMENT') || 'test') as Environment;
+    const config = env === 'production' 
+      ? EMAIL_RATE_LIMIT.PRODUCTION 
+      : EMAIL_RATE_LIMIT.TEST;
 
-    const { getEnvironmentConfig } = await import('./config.ts');
-    const config = getEnvironmentConfig();
-    
-    if (!config.features.rateLimit.enabled) {
-      return true;
-    }
-
-    const { count } = await supabase
+    const { count } = await supabaseService
       .from('notifications')
       .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
       .eq('rate_limit_key', rateLimitKey);
 
-    return (count || 0) < config.features.rateLimit.maxRequests;
+    return (count || 0) < config.MAX_REQUESTS;
   } catch (error) {
     console.error('レート制限チェックエラー:', error);
     return true; // エラー時は制限を緩和
@@ -41,11 +35,9 @@ export async function beforeEmailSend(
   request: any
 ): Promise<{ shouldSend: boolean; reason?: string }> {
   try {
-    const { getEnvironmentConfig } = await import('./config.ts');
-    const config = getEnvironmentConfig();
-
-    // 実際のメール送信が必要かチェック
-    const shouldSend = shouldSendEmail(config);
+    // 実際のメール送信が必要かチェック（テスト環境ではスキップ）
+    const env = Deno.env.get('ENVIRONMENT') || 'test';
+    const shouldSend = env === 'production';
     if (!shouldSend) {
       console.log('開発環境: メール送信をスキップ', request);
       return { 
@@ -73,12 +65,8 @@ export async function afterEmailSend(
   success: boolean
 ): Promise<void> {
   try {
-    const { getEnvironmentConfig } = await import('./config.ts');
-    const config = getEnvironmentConfig();
-    
-    if (!config.features.logging) {
-      return;
-    }
+    // ログ出力（テスト環境では詳細ログ）
+    const env = Deno.env.get('ENVIRONMENT') || 'test';
 
     console.log('メール送信完了:', {
       userId: request.userId,
@@ -99,12 +87,7 @@ export async function logEmailHistory(
   result: { success: boolean; messageId?: string; error?: string }
 ): Promise<void> {
   try {
-    const { createClient } = await import('supabase');
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    await supabase
+    await supabaseService
       .from('notifications')
       .insert({
         user_id: userId,
@@ -143,9 +126,6 @@ export async function handleEmailError(
   error: any
 ): Promise<void> {
   try {
-    const { getEnvironmentConfig } = await import('./config.ts');
-    const config = getEnvironmentConfig();
-    
     console.error('メール送信エラー:', {
       userId: request.userId,
       error: error.message,

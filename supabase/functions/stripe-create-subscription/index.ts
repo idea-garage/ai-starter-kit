@@ -4,100 +4,36 @@
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'supabase';
 import Stripe from 'stripe';
-
-// Supabase設定
-const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-// Stripe設定
-const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY');
-const stripe = new Stripe(stripeSecretKey || '', {
-  apiVersion: '2023-10-16',
-});
+import { stripe, getOrCreateStripeCustomer, STRIPE_CONFIG, getPlanInfo, PlanInfo } from '../_shared/stripe.ts';
+import { supabaseService, getUserIdFromHeader } from '../_shared/supabase.ts';
+import { corsHeaders, createErrorResponse, createSuccessResponse } from '../_shared/cors.ts';
+import {
+  generateSuccessUrl,
+  generateCancelUrl,
+  beforeSubscriptionCreate,
+  afterSubscriptionCreate,
+  handleSubscriptionError,
+  customizeSessionParams,
+  validatePriceId,
+  checkUserLimits
+} from './custom-code.ts';
 
 // サブスクリプションリクエスト型定義
 interface SubscriptionRequest {
   userId: string;
-  priceId: string;
+  planId: string; // プランレコードID
+  billingCycle: 'monthly' | 'yearly'; // 請求サイクル
   quantity?: number;
   trialPeriodDays?: number;
   couponCode?: string;
   successUrl?: string;
   cancelUrl?: string;
   metadata?: Record<string, string>;
+  // 後方互換性のため（非推奨）
+  priceId?: string;
 }
 
-// ユーザー認証チェック
-async function verifyUser(userId: string): Promise<boolean> {
-  try {
-    const { data: user, error } = await supabase
-      .from('user_profiles')
-      .select('id')
-      .eq('id', userId)
-      .single();
-
-    return !error && !!user;
-  } catch (error) {
-    console.error('ユーザー認証エラー:', error);
-    return false;
-  }
-}
-
-// Stripe顧客を作成または取得
-async function getOrCreateStripeCustomer(userId: string): Promise<string> {
-  try {
-    // 既存のStripe顧客を検索
-    const { data: existingCustomer } = await supabase
-      .from('stripe_customers')
-      .select('stripe_customer_id')
-      .eq('user_id', userId)
-      .single();
-
-    if (existingCustomer) {
-      return existingCustomer.stripe_customer_id;
-    }
-
-    // ユーザー情報を取得
-    const { data: userProfile } = await supabase
-      .from('user_profiles')
-      .select('display_name, username')
-      .eq('id', userId)
-      .single();
-
-    const { data: userSettings } = await supabase
-      .from('user_settings')
-      .select('email')
-      .eq('id', userId)
-      .single();
-
-    // Stripe顧客を作成
-    const customer = await stripe.customers.create({
-      email: userSettings?.email,
-      name: userProfile?.display_name || userProfile?.username,
-      metadata: {
-        user_id: userId
-      }
-    });
-
-    // データベースに保存
-    await supabase
-      .from('stripe_customers')
-      .insert({
-        user_id: userId,
-        stripe_customer_id: customer.id,
-        email: customer.email,
-        name: customer.name
-      });
-
-    return customer.id;
-  } catch (error) {
-    console.error('Stripe顧客作成エラー:', error);
-    throw error;
-  }
-}
 
 // クーポン情報を取得
 async function getCouponInfo(couponCode: string): Promise<Stripe.Coupon | null> {
@@ -111,27 +47,25 @@ async function getCouponInfo(couponCode: string): Promise<Stripe.Coupon | null> 
 }
 
 // サブスクリプション履歴を記録
-async function logSubscription(
+async function _logSubscription(
   userId: string,
   subscription: Stripe.Subscription,
-  request: SubscriptionRequest
+  stripePriceId: string
 ): Promise<void> {
   try {
-    await supabase
-      .from('subscriptions')
+    await supabaseService
+      .from('user_subscriptions')
       .insert({
         user_id: userId,
         stripe_subscription_id: subscription.id,
-        stripe_customer_id: subscription.customer as string,
-        price_id: request.priceId,
+        plan_key: stripePriceId,
         status: subscription.status,
-        current_period_start: new Date(subscription.current_period_start * 1000).toISOString(),
-        current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
-        cancel_at_period_end: subscription.cancel_at_period_end,
-        metadata: {
-          ...request.metadata,
-          ...subscription.metadata
-        }
+        started_at: new Date(subscription.current_period_start * 1000).toISOString(),
+        ended_at: subscription.cancel_at_period_end 
+          ? new Date(subscription.current_period_end * 1000).toISOString() 
+          : null,
+        environment: 'production',
+        payment_reason: 'subscription_created'
       });
   } catch (error) {
     console.error('サブスクリプション履歴記録エラー:', error);
@@ -142,41 +76,70 @@ async function logSubscription(
 serve(async (req) => {
   // CORS対応
   if (req.method === 'OPTIONS') {
-    return new Response('ok', {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-        'Access-Control-Allow-Methods': 'POST, OPTIONS'
-      }
-    });
+    return new Response('ok', { headers: corsHeaders });
   }
-
+  
   if (req.method !== 'POST') {
-    return new Response('Method not allowed', { status: 405 });
+    return createErrorResponse('Method not allowed', 405);
   }
 
   try {
     const request: SubscriptionRequest = await req.json();
 
-    // 必須パラメータの検証
-    if (!request.userId || !request.priceId) {
-      return new Response(
-        JSON.stringify({ error: 'userId, priceIdは必須です' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
-      );
+    // ユーザー認証
+    const userId = await getUserIdFromHeader(req);
+    if (!userId) {
+      throw new Error('無効なユーザーです');
     }
 
-    // ユーザー認証
-    const isUserValid = await verifyUser(request.userId);
-    if (!isUserValid) {
-      return new Response(
-        JSON.stringify({ error: '無効なユーザーです' }),
-        { status: 401, headers: { 'Content-Type': 'application/json' } }
-      );
+    // 必須パラメータの検証
+    if (!request.userId || (!request.planId && !request.priceId)) {
+      throw new Error('userId, planId（またはpriceId）は必須です');
+    }
+
+    // プラン情報の取得
+    let planInfo = null;
+    let stripePriceId = '';
+    
+    if (request.planId) {
+      // 新API: プランID指定
+      if (!request.billingCycle) {
+        throw new Error('billingCycleは必須です（monthly または yearly）');
+      }
+      
+      planInfo = await getPlanInfo(supabaseService, request.planId, request.billingCycle);
+      if (!planInfo) {
+        throw new Error('プランが見つからないか、無効です');
+      }
+      
+      stripePriceId = planInfo.stripePriceId;
+    } else if (request.priceId) {
+      // 旧API: 価格ID直接指定（後方互換性）
+      const priceValidation = validatePriceId(request.priceId);
+      if (!priceValidation.isValid) {
+        throw new Error(priceValidation.error);
+      }
+      stripePriceId = request.priceId;
+    }
+
+    // ユーザー制限のチェック
+    const userLimits = checkUserLimits(request.userId, stripePriceId);
+    if (!userLimits.canSubscribe) {
+      throw new Error(userLimits.error || 'サブスクリプションの作成ができません');
+    }
+
+    // サブスクリプション作成前の処理
+    const beforeResult = beforeSubscriptionCreate(
+      request.userId, 
+      stripePriceId, 
+      request.metadata
+    );
+    if (!beforeResult.shouldProceed) {
+      throw new Error(beforeResult.error || 'サブスクリプション作成前の処理に失敗しました');
     }
 
     // Stripe顧客を取得または作成
-    const customerId = await getOrCreateStripeCustomer(request.userId);
+    const customerId = await getOrCreateStripeCustomer(supabaseService, request.userId);
 
     // クーポン情報を取得（指定されている場合）
     let coupon = null;
@@ -191,72 +154,90 @@ serve(async (req) => {
     }
 
     // Stripe Checkoutセッションを作成
-    const sessionParams: Stripe.Checkout.SessionCreateParams = {
+    const siteUrl = STRIPE_CONFIG.SITE_URL;
+    const baseSessionParams: Stripe.Checkout.SessionCreateParams = {
       payment_method_types: ['card'],
       mode: 'subscription',
       customer: customerId,
       line_items: [
         {
-          price: request.priceId,
+          price: stripePriceId,
           quantity: request.quantity || 1,
         },
       ],
-      success_url: request.successUrl || `${Deno.env.get('SITE_URL')}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: request.cancelUrl || `${Deno.env.get('SITE_URL')}/cancel`,
+      success_url: generateSuccessUrl(siteUrl, request.successUrl),
+      cancel_url: generateCancelUrl(siteUrl, request.cancelUrl),
       metadata: {
         user_id: request.userId,
-        price_id: request.priceId,
+        price_id: stripePriceId,
+        plan_id: request.planId || null,
+        billing_cycle: request.billingCycle || null,
+        ...beforeResult.additionalMetadata,
         ...request.metadata
       },
     };
 
-    // トライアル期間を設定（指定されている場合）
-    if (request.trialPeriodDays) {
-      sessionParams.subscription_data = {
-        trial_period_days: request.trialPeriodDays,
+    // トライアル期間を設定（指定されている場合、またはプランに設定されている場合）
+    const trialDays = request.trialPeriodDays || (planInfo?.trialDays || 0);
+    if (trialDays > 0) {
+      baseSessionParams.subscription_data = {
+        trial_period_days: trialDays,
       };
     }
 
     // クーポンを適用（指定されている場合）
     if (coupon) {
-      sessionParams.discounts = [{
+      baseSessionParams.discounts = [{
         coupon: coupon.id,
       }];
     }
 
+    // セッションパラメータをカスタマイズ
+    const sessionParams = customizeSessionParams(baseSessionParams, {
+      successUrl: request.successUrl,
+      cancelUrl: request.cancelUrl,
+      additionalMetadata: beforeResult.additionalMetadata
+    });
+
+    // セッションを作成
     const session = await stripe.checkout.sessions.create(sessionParams);
 
-    return new Response(
-      JSON.stringify({
+    // サブスクリプション作成後の処理
+    const afterResult = afterSubscriptionCreate(
+      request.userId,
+      session.id,
+      session.id,
+      {
+        ...beforeResult.additionalMetadata,
+        ...request.metadata
+      }
+    );
+
+    if (!afterResult.success) {
+      console.warn('サブスクリプション作成後処理でエラー:', afterResult.error);
+    }
+
+    return createSuccessResponse({
         success: true,
         checkout_url: session.url,
         session_id: session.id,
-        customer_id: customerId
-      }),
-      { 
-        status: 200,
-        headers: { 
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*'
-        }
-      }
-    );
+        message: 'サブスクリプションセッションが作成されました'
+    });
 
   } catch (error) {
     console.error('サブスクリプション作成エラー:', error);
     
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: error instanceof Error ? error.message : 'Internal server error'
-      }),
-      { 
-        status: 500,
-        headers: { 
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*'
-        }
-      }
+    // エラーハンドリング
+    const request = await req.json().catch(() => ({}));
+    const errorResult = handleSubscriptionError(
+      request?.userId || 'unknown',
+      error instanceof Error ? error : new Error('Unknown error'),
+      { priceId: request?.priceId || 'unknown' }
+    );
+    
+    return createErrorResponse(
+      errorResult.errorMessage,
+      errorResult.shouldRetry ? 500 : 400
     );
   }
 });

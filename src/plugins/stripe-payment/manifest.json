@@ -1,45 +1,9 @@
 {
   "name": "stripe-payment",
   "version": "1.0.0",
-  "description": "Stripe決済プラグイン",
-  "author": "Sugoude Platform",
-  "license": "MIT",
-  "type": "optional",
-  "critical": false,
-  "readOnly": false,
-  "platformManaged": false,
-  "dependencies": ["base"],
-  "files": [
-    "services/**/*",
-    "components/**/*",
-    "types/**/*"
-  ],
-  "entryPoint": "./index.ts",
-  "services": {
-    "stripe": "./services/stripe.service.ts",
-    "payment": "./services/payment.service.ts"
-  },
-  "components": {
-    "ui": [
-      "PaymentButton",
-      "PaymentForm",
-      "SubscriptionCard"
-    ],
-    "common": [
-      "PaymentStatus",
-      "BillingHistory"
-    ]
-  },
-  "config": {
-    "stripe": {
-      "publicKey": "string",
-      "secretKey": "string",
-      "webhookSecret": "string"
-    }
-  },
-  "environmentVariables": [
-    "STRIPE_PUBLISHABLE_KEY",
-    "STRIPE_SECRET_KEY",
-    "STRIPE_WEBHOOK_SECRET"
-  ]
+  "description": "Stripe決済処理プラグイン",
+  "main": "index.ts",
+  "dependencies": {
+    "stripe": "^14.0.0"
+  }
 }

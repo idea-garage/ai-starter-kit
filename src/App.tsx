@@ -7,12 +7,14 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { MysticalBackground } from "@/features/shared/components/MysticalBackground";
 import Index from "@/features/auth/Index";
 import { AppPage } from "@/features/main/AppPage";
+import { AppAdmin } from "@/features/appadmin/Index";
 import NotFound from "@/features/shared/NotFound";
 import { isDemoModeEnabled } from "@/config/app";
 import { DemoMainApp } from "@/features/demo/components/DemoMainApp";
 import { AuthService } from "@/plugins/base/services";
 import type { User } from '@supabase/supabase-js';
 import { Banana } from "lucide-react";
+import { AuthProvider } from "@/contexts/AuthContext";
 
 const queryClient = new QueryClient();
 
@@ -66,34 +68,37 @@ const App = () => {
   
   return (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <MysticalBackground />
-      <Toaster />
-      <Sonner />
-      <BrowserRouter
-        future={{
-          v7_relativeSplatPath: true,
-          v7_startTransition: true
-        }}
-      >
-        <Routes>
-          <Route 
-            path="/" 
-            element={
-              isDemoModeEnabled() ? (
-                <Navigate to="/demo" replace />
-              ) : (
-                <Index />
-              )
-            } 
-          />
-          <Route path="/demo" element={<DemoMainApp />} />
-          <Route path="/app/*" element={<AppRoute />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <MysticalBackground />
+        <Toaster />
+        <Sonner />
+        <BrowserRouter
+          future={{
+            v7_relativeSplatPath: true,
+            v7_startTransition: true
+          }}
+        >
+          <Routes>
+            <Route 
+              path="/" 
+              element={
+                isDemoModeEnabled() ? (
+                  <Navigate to="/demo" replace />
+                ) : (
+                  <Index />
+                )
+              } 
+            />
+            <Route path="/demo" element={<DemoMainApp />} />
+            <Route path="/app/*" element={<AppRoute />} />
+            <Route path="/admin/*" element={<AppAdmin />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
   );
 };

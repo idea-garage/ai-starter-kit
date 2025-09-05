@@ -1,6 +1,0 @@
-{
-  "imports": {
-    "supabase": "https://esm.sh/@supabase/supabase-js@2.39.3",
-    "resend": "https://esm.sh/resend@2.1.0"
-  }
-}

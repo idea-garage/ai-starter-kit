@@ -2,45 +2,8 @@
   "name": "resend-email",
   "version": "1.0.0",
   "description": "Resendメール送信プラグイン",
-  "author": "Sugoude Platform",
-  "license": "MIT",
-  "type": "optional",
-  "critical": false,
-  "readOnly": false,
-  "platformManaged": false,
-  "dependencies": ["base"],
-  "files": [
-    "services/**/*",
-    "components/**/*",
-    "types/**/*",
-    "templates/**/*"
-  ],
-  "entryPoint": "./index.ts",
-  "services": {
-    "resend": "./services/resend.service.ts",
-    "email": "./services/email.service.ts"
-  },
-  "components": {
-    "ui": [
-      "EmailForm",
-      "EmailTemplate",
-      "EmailHistory"
-    ],
-    "common": [
-      "EmailStatus",
-      "EmailPreview"
-    ]
-  },
-  "config": {
-    "resend": {
-      "apiKey": "string",
-      "fromEmail": "string",
-      "replyTo": "string"
-    }
-  },
-  "environmentVariables": [
-    "RESEND_API_KEY",
-    "RESEND_FROM_EMAIL",
-    "RESEND_REPLY_TO"
-  ]
+  "main": "index.ts",
+  "dependencies": {
+    "resend": "^2.0.0"
+  }
 }

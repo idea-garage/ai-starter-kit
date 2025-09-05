@@ -6,19 +6,15 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'supabase';
 import Stripe from 'stripe';
+import { stripe } from '../_shared/stripe.ts';
 import { executeCustomHandler } from './custom-code.ts';
-
-// Stripe設定
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
-  apiVersion: '2023-10-16',
-});
 
 // Supabase設定
 const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-// Webhook署名検証
+// Stripe Webhook署名検証
 async function verifyWebhookSignature(request: Request): Promise<Stripe.Event | null> {
   const body = await request.text();
   const signature = request.headers.get('stripe-signature');
@@ -43,9 +39,10 @@ async function updatePaymentHistory(event: Stripe.Event): Promise<void> {
   const paymentIntent = event.data.object as Stripe.PaymentIntent;
   
   const { error } = await supabase
-    .from('payment_history')
+    .from('stripe_payments')
     .upsert({
       stripe_payment_intent_id: paymentIntent.id,
+      stripe_customer_id: paymentIntent.customer as string,
       amount: paymentIntent.amount,
       currency: paymentIntent.currency,
       status: paymentIntent.status,
@@ -65,23 +62,23 @@ async function updatePaymentHistory(event: Stripe.Event): Promise<void> {
 async function updateSubscription(event: Stripe.Event): Promise<void> {
   const subscription = event.data.object as Stripe.Subscription;
   
-  // 顧客IDからユーザーIDを取得
-  const { data: customer } = await supabase
-    .from('stripe_customers')
-    .select('user_id')
+  // user_settingsから顧客IDでユーザーIDを取得
+  const { data: userSettings } = await supabase
+    .from('user_settings')
+    .select('id')
     .eq('stripe_customer_id', subscription.customer as string)
     .single();
 
-  if (!customer) {
-    console.error('Customer not found:', subscription.customer);
+  if (!userSettings) {
+    console.error('User not found for customer:', subscription.customer);
     return;
   }
 
   const { error } = await supabase
-    .from('subscriptions')
+    .from('user_subscriptions')
     .upsert({
       stripe_subscription_id: subscription.id,
-      user_id: customer.user_id,
+      user_id: userSettings.id,
       stripe_customer_id: subscription.customer as string,
       price_id: subscription.items.data[0]?.price.id || '',
       status: subscription.status,
@@ -104,17 +101,15 @@ async function updateSubscription(event: Stripe.Event): Promise<void> {
 async function updateCustomer(event: Stripe.Event): Promise<void> {
   const customer = event.data.object as Stripe.Customer;
   
+  // user_settingsのstripe_customer_idを更新
   const { error } = await supabase
-    .from('stripe_customers')
-    .upsert({
+    .from('user_settings')
+    .update({
       stripe_customer_id: customer.id,
       email: customer.email,
-      name: customer.name,
-      metadata: customer.metadata,
       updated_at: new Date().toISOString()
-    }, {
-      onConflict: 'stripe_customer_id'
-    });
+    })
+    .eq('stripe_customer_id', customer.id);
 
   if (error) {
     console.error('Failed to update customer:', error);
@@ -169,3 +164,7 @@ serve(async (req) => {
     return new Response('Internal server error', { status: 500 });
   }
 });
+
+/*
+supabase functions deploy stripe-webhook --no-verify-jwt
+*/
