@@ -1,0 +1,36 @@
+{
+  "name": "gemini-text",
+  "version": "1.0.0",
+  "description": "Gemini Text plugin - AI-powered text generation, translation, and summarization",
+  "author": "Sugoude Team",
+  "license": "MIT",
+  "type": "optional",
+  "critical": false,
+  "readOnly": false,
+  "platformManaged": false,
+  "dependencies": ["base"],
+  "files": [
+    "components/**/*",
+    "services/**/*",
+    "types/**/*",
+    "prompts/**/*"
+  ],
+  "components": {
+    "main": ["TextGenerator", "Translator", "Summarizer", "LanguageSelector"],
+    "features": [
+      "TextGenerator",
+      "Translator",
+      "Summarizer", 
+      "LanguageSelector"
+    ]
+  },
+  "services": {
+    "textGeneration": "./services/text-generation.service.ts"
+  },
+  "types": {
+    "textGeneration": "./types/text-generation.ts"
+  },
+  "config": {
+    "prompts": "./prompts/"
+  }
+}

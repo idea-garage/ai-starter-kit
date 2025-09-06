@@ -1,0 +1,51 @@
+{
+  "name": "gemini-speech",
+  "version": "1.0.0",
+  "description": "Gemini APIを使用した音声合成・認識機能プラグイン",
+  "author": "Flapbase Platform",
+  "license": "Commercial",
+  "category": "AI/Speech",
+  "tags": ["gemini", "tts", "stt", "speech", "audio"],
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "typescript": "^5.0.0"
+  },
+  "features": [
+    {
+      "name": "Text-to-Speech",
+      "description": "テキストを音声に変換",
+      "component": "TextToSpeech"
+    },
+    {
+      "name": "Speech-to-Text", 
+      "description": "音声をテキストに変換",
+      "component": "SpeechToText"
+    },
+    {
+      "name": "Voice Selection",
+      "description": "音声の種類を選択",
+      "component": "VoiceSelector"
+    }
+  ],
+  "configuration": {
+    "required": [
+      "SUPABASE_URL"
+    ],
+    "optional": [
+      "GEMINI_API_KEY"
+    ]
+  },
+  "api": {
+    "endpoints": [
+      {
+        "name": "gemini-speech",
+        "path": "/functions/v1/gemini-speech",
+        "methods": ["POST"],
+        "description": "音声合成・認識のメインエンドポイント"
+      }
+    ]
+  }
+}

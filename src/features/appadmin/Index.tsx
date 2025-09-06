@@ -10,8 +10,8 @@ import { SupabaseIndex } from "./components/SupabaseIndex";
 import { SupabaseFunctions } from "./components/SupabaseFunctions";
 import { SupabaseStorage } from "./components/SupabaseStorage";
 import { ErrorLogs } from "./components/ErrorLogs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/features/shared/ui/card";
-import { Badge } from "@/features/shared/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Database, Users, Settings, BarChart3, Shield, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 

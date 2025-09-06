@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/features/shared/ui/button";
-import { Input } from "@/features/shared/ui/input";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/features/shared/ui/dialog";
-import { useToast } from "@/features/shared/ui/use-toast";
-import { Checkbox } from "@/features/shared/ui/checkbox";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Banana, Loader2 } from "lucide-react";
 import { AuthService } from "@/plugins/base/services";
 
@@ -13,6 +13,8 @@ interface LoginModalProps {
   onLogin: () => void;
   initialPrompt?: string;
   initialMode?: "login" | "signup";
+  showPasswordReset?: boolean;
+  onShowPasswordReset?: (show: boolean) => void;
 }
 
 // セキュアな認証情報保存のためのユーティリティ関数
@@ -67,7 +69,7 @@ const loadCredentials = (): { email: string; password: string } => {
   return { email: '', password: '' };
 };
 
-export const LoginModal = ({ isOpen, onClose, onLogin, initialPrompt, initialMode }: LoginModalProps) => {
+export const LoginModal = ({ isOpen, onClose, onLogin, initialPrompt, initialMode, showPasswordReset = false, onShowPasswordReset }: LoginModalProps) => {
   const { toast } = useToast();
   const [isLogin, setIsLogin] = useState(initialMode === "signup" ? false : true);
   const [email, setEmail] = useState("");
@@ -142,6 +144,7 @@ export const LoginModal = ({ isOpen, onClose, onLogin, initialPrompt, initialMod
     }
   };
 
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="glass-card border-accent/30">
@@ -210,7 +213,18 @@ export const LoginModal = ({ isOpen, onClose, onLogin, initialPrompt, initialMod
           </Button>
         </form>
 
-        <div className="mt-6 text-center">
+
+        <div className=" flex flex-col items-center justify-center mt-6 text-center space-y-6">
+          {/* パスワードを忘れた場合（ログイン時のみ表示） */}
+          {isLogin && (
+            <button
+              onClick={() => onShowPasswordReset?.(true)}
+              className="text-sm text-muted-foreground hover:text-accent transition-smooth"
+            >
+              パスワードを忘れた場合
+            </button>
+          )}
+          
           <button
             onClick={() => setIsLogin(!isLogin)}
             className="text-sm text-muted-foreground hover:text-accent transition-smooth"

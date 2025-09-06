@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/features/shared/ui/card";
-import { Button } from "@/features/shared/ui/button";
-import { Badge } from "@/features/shared/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/features/shared/ui/table";
-import { ScrollArea } from "@/features/shared/ui/scroll-area";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { RefreshCw, Shield, CheckCircle, XCircle, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { adminApiService } from "../services/admin-api.service";
 import { cn } from "@/lib/utils";
-import { Skeleton } from "@/features/shared/ui/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface RLSPolicy {
   schemaname: string;

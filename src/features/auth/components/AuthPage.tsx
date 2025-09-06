@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/features/shared/ui/button";
-import { Textarea } from "@/features/shared/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Banana, Wand2, Image, Send, LogInIcon } from "lucide-react";
-import { PublicPreviewGallery } from "@/features/public-gallery/components/PublicPreviewGallery";
+import { PublicPreviewGallery } from "@/features/bananano/components/PublicPreviewGallery";
 import { LoginModal } from "./LoginModal";
+import { PasswordResetModal } from "./PasswordResetForm";
 import heroImage from "@/assets/hero-bg.jpg";
 
 interface AuthPageProps {
@@ -15,6 +16,7 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isSignUpMode, setIsSignUpMode] = useState(false);
   const [currentSampleIndex, setCurrentSampleIndex] = useState(0);
+  const [showPasswordReset, setShowPasswordReset] = useState(false);
 
   // Simple inspiration prompts
   const inspirationPrompts = [
@@ -148,10 +150,19 @@ export const AuthPage = ({ onLogin }: AuthPageProps) => {
         onClose={() => {
           setShowLoginModal(false);
           setIsSignUpMode(false);
+          setShowPasswordReset(false);
         }}
         onLogin={handleLogin}
         initialPrompt={promptText}
         initialMode={isSignUpMode ? "signup" : "login"}
+        showPasswordReset={showPasswordReset}
+        onShowPasswordReset={setShowPasswordReset}
+      />
+
+      {/* パスワードリセットモーダル */}
+      <PasswordResetModal
+        isOpen={showPasswordReset}
+        onClose={() => setShowPasswordReset(false)}
       />
     </div>
   );

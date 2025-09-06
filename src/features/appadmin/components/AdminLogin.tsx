@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/features/shared/ui/card";
-import { Button } from "@/features/shared/ui/button";
-import { Input } from "@/features/shared/ui/input";
-import { Label } from "@/features/shared/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { AlertTriangle, Database } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 

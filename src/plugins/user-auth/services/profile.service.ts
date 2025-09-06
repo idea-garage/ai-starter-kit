@@ -17,17 +17,36 @@ export class ProfileService {
    */
   async getProfile(userId: string): Promise<UserProfile | null> {
     try {
+      console.log('Getting profile for user ID:', userId);
+      
       const { data, error } = await this.supabaseClient
         .from('user_profiles')
         .select('*')
         .eq('id', userId)
         .single();
 
+      console.log('Supabase query result:', { data, error });
+
       if (error) {
+        console.error('Supabase error:', error);
         throw new Error(error.message);
       }
 
-      return data;
+      console.log('Profile retrieved:', data);
+      
+      // データベースのスネークケースをキャメルケースに変換
+      const mappedData = {
+        id: data.id,
+        email: data.email || '',
+        displayName: data.display_name || '',
+        avatarUrl: data.avatar_url || '',
+        bio: data.bio || '',
+        createdAt: data.created_at,
+        updatedAt: data.updated_at
+      };
+      
+      console.log('Mapped profile data:', mappedData);
+      return mappedData;
 
     } catch (error) {
       console.error('プロフィール取得エラー:', error);
@@ -40,6 +59,9 @@ export class ProfileService {
    */
   async updateProfile(userId: string, request: UpdateProfileRequest): Promise<{ success: boolean; error?: string }> {
     try {
+      console.log('Updating profile for user ID:', userId);
+      console.log('Update request:', request);
+      
       const { error } = await this.supabaseClient
         .from('user_profiles')
         .update({
@@ -49,6 +71,8 @@ export class ProfileService {
           updated_at: new Date().toISOString()
         })
         .eq('id', userId);
+
+      console.log('Update result:', { error });
 
       if (error) {
         throw new Error(error.message);

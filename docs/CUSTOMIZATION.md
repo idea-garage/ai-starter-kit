@@ -15,24 +15,37 @@ bananano-template/
 │   │   ├── auth/                   # 認証機能
 │   │   │   ├── components/         # 認証関連コンポーネント
 │   │   │   └── Index.tsx          # メインページ
-│   │   ├── main/                   # メインアプリ機能
-│   │   │   ├── components/         # メインアプリコンポーネント
-│   │   │   └── AppPage.tsx        # アプリページ
-│   │   ├── my-gallery/             # 自分のギャラリー
-│   │   │   └── components/         # ギャラリーコンポーネント
-│   │   ├── public-gallery/         # 公開ギャラリー
-│   │   │   ├── components/         # 公開ギャラリーコンポーネント
+│   │   ├── bananano/              # メインアプリ機能
+│   │   │   ├── components/        # メインアプリコンポーネント
 │   │   │   ├── data/              # モックデータ
 │   │   │   ├── hooks/             # カスタムフック
-│   │   │   └── services/          # APIサービス
-│   │   └── shared/                 # 共通コンポーネント
-│   │       ├── components/         # 共通コンポーネント
-│   │       └── ui/                # UIコンポーネント
+│   │   │   ├── mypage/            # マイページ機能
+│   │   │   ├── services/          # APIサービス
+│   │   │   └── Index.tsx          # アプリページ
+│   │   ├── bananano-demo/         # デモ機能
+│   │   │   ├── components/        # デモコンポーネント
+│   │   │   ├── data/              # デモデータ
+│   │   │   ├── hooks/             # デモフック
+│   │   │   └── services/          # デモサービス
+│   │   └── appadmin/              # アプリ管理者機能（配布対象外）
+│   │       ├── components/        # 管理者コンポーネント
+│   │       ├── services/          # 管理者サービス
+│   │       └── Index.tsx          # 管理者ページ
 │   ├── plugins/                    # プラグインシステム
 │   │   ├── base/                  # ベースプラグイン
-│   │   └── gemini-images/         # 画像生成プラグイン
+│   │   ├── gemini-images/         # 画像生成プラグイン
+│   │   ├── gemini-text/           # テキスト生成プラグイン
+│   │   ├── gemini-speech/         # 音声処理プラグイン
+│   │   ├── gemini-embeddings/     # エンベディングプラグイン
+│   │   ├── user-auth/             # ユーザー認証プラグイン
+│   │   ├── resend-email/          # メール送信プラグイン
+│   │   ├── stripe-payment/        # 決済プラグイン
+│   │   └── design-system/         # デザインシステムプラグイン
 │   ├── integrations/              # 外部サービス統合
-│   └── config/                    # 設定ファイル
+│   ├── config/                    # 設定ファイル
+│   └── dev/                       # 開発用機能
+│       ├── components/            # 開発コンポーネント
+│       └── pages/                 # 開発ページ
 ├── supabase/
 │   ├── migrations/                # データベースマイグレーション
 │   └── functions/                 # Edge Functions
@@ -50,6 +63,47 @@ bananano-template/
 - Google Gemini API統合
 - 画像生成・編集機能
 - ストレージ管理
+
+### テキスト生成プラグイン (`plugins/gemini-text/`)
+- Google Gemini APIを使用したテキスト生成
+- 多言語翻訳機能（12言語対応）
+- テキスト要約機能（4つのスタイル）
+- 言語選択コンポーネント
+
+### 音声処理プラグイン (`plugins/gemini-speech/`)
+- Text-to-Speech（TTS）機能
+- Speech-to-Text（STT）機能
+- 多言語音声対応（日本語、英語、中国語、韓国語）
+- 音声・速度調整機能
+
+### エンベディングプラグイン (`plugins/gemini-embeddings/`)
+- テキストエンベディング生成
+- 類似度検索機能
+- バッチ処理対応
+- 多様なタスクタイプ（検索、分類、クラスタリング）
+
+### ユーザー認証プラグイン (`plugins/user-auth/`)
+- 新規登録・ログイン機能
+- Google認証連携
+- パスワード再発行機能
+- プロフィール管理
+
+### メール送信プラグイン (`plugins/resend-email/`)
+- Resend APIを使用したメール送信
+- HTML・テキストメール対応
+- 送信キュー処理
+
+### 決済プラグイン (`plugins/stripe-payment/`)
+- Stripe APIを使用した決済処理
+- サブスクリプション管理
+- 商品・プラン管理
+- 決済履歴管理
+
+### デザインシステムプラグイン (`plugins/design-system/`)
+- 統一されたデザインシステム（開発中）
+- 5つのテーマ（mystical、modern、natural、warm、minimal）
+- 再利用可能なUIコンポーネント
+- テーマ切り替え機能
 
 ## データベース構成
 
@@ -86,10 +140,63 @@ bananano-template/
 - **環境変数**: `GEMINI_API_KEY`
 
 #### 対応機能
-- テキストから画像生成
+- テキストから画像生成（プロンプトを自動で英語に最適化）
 - 画像編集・リミックス
 - スタイル転送
 - 画像合成
+
+### テキスト生成 (`gemini-text/`)
+- **機能**: Google Gemini APIを使用したテキスト生成・翻訳・要約
+- **エンドポイント**: `/functions/v1/gemini-text`
+- **環境変数**: `GEMINI_API_KEY`
+
+#### 対応機能
+- テキスト生成
+- 多言語翻訳（12言語対応）
+- テキスト要約（4つのスタイル）
+
+### 音声処理 (`gemini-speech/`)
+- **機能**: Google Gemini APIを使用した音声合成・音声認識
+- **エンドポイント**: `/functions/v1/gemini-speech`
+- **環境変数**: `GEMINI_API_KEY`
+
+#### 対応機能
+- Text-to-Speech（TTS）
+- Speech-to-Text（STT）
+- 多言語音声対応
+
+### エンベディング (`gemini-embeddings/`)
+- **機能**: Google Gemini APIを使用したテキストエンベディング生成
+- **エンドポイント**: `/functions/v1/gemini-embeddings`
+- **環境変数**: `GEMINI_API_KEY`
+
+#### 対応機能
+- エンベディング生成
+- 類似度検索
+- バッチ処理
+
+### メール送信 (`resend-email-handler/`)
+- **機能**: Resend APIを使用したメール送信
+- **エンドポイント**: `/functions/v1/resend-email-handler`
+- **環境変数**: `RESEND_API_KEY`
+
+#### 対応機能
+- HTML・テキストメール送信
+- 送信キュー処理
+
+### Stripe決済 (`stripe-*`)
+- **機能**: Stripe APIを使用した決済・サブスクリプション処理
+- **エンドポイント**: 
+  - `/functions/v1/stripe-create-payment-intent`
+  - `/functions/v1/stripe-create-setup-intent`
+  - `/functions/v1/stripe-create-subscription`
+  - `/functions/v1/stripe-webhook`
+- **環境変数**: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
+
+#### 対応機能
+- 決済セッション作成
+- サブスクリプション管理
+- Webhook処理
 
 ## カスタマイズ例
 
@@ -129,8 +236,27 @@ export const getAppDescription = () => "Your app description";
 
 ### 環境変数 (`.env`)
 ```bash
+# Supabase設定
 VITE_SUPABASE_URL=your_supabase_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+
+# Edge Functions用環境変数（Supabaseダッシュボードで設定）
+
+# Gemini
+GEMINI_API_KEY=your_gemini_api_key
+
+# Resend（メール送信）
+RESEND_API_KEY=your_resend_api_key
+
+# Stripe設定（テスト環境）
+ENVIRONMENT=test
+STRIPE_SECRET_KEY_TEST=sk_test_your_stripe_test_secret_key
+STRIPE_WEBHOOK_SECRET_TEST=whsec_your_stripe_test_webhook_secret
+
+# Stripe設定（本番環境）
+ENVIRONMENT=live
+STRIPE_SECRET_KEY_LIVE=sk_live_your_stripe_live_secret_key
+STRIPE_WEBHOOK_SECRET_LIVE=whsec_your_stripe_live_webhook_secret
 ```
 
 ## デプロイ

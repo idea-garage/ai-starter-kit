@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom";
 import { AuthPage } from "@/features/auth/components/AuthPage";
 import { AppPage } from "@/features/main/AppPage";
 import { AuthService } from "@/plugins/base/services";
-import { useToast } from "@/features/shared/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { Banana } from "lucide-react";
 import type { User } from '@supabase/supabase-js';
 

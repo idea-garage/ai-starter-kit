@@ -9,7 +9,12 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 8080,
     hmr: {overlay: false},
+    fs: {
+      allow: ['..']
+    },
+    middlewareMode: false
   },
+  publicDir: 'public',
   plugins: [
     react(),
     mode === 'development' &&

@@ -5,7 +5,7 @@
 export const APP_CONFIG = {
   // デモモード設定
   DEMO_MODE: {
-    ENABLED: false, // デモモードの有効/無効
+    ENABLED: true, // デモモードの有効/無効
     DEFAULT_ROUTE: '/demo', // デモモードのデフォルトルート
     SHOW_DEMO_BANNER: true, // デモバナーの表示/非表示
     DEMO_BANNER_TEXT: 'デモモード - 実際のAPIは使用されません'
@@ -43,6 +43,13 @@ export const APP_CONFIG = {
     MOCK_SECTION_TITLE: 'サンプル作品', // モックセクションのタイトル
     USER_SECTION_TITLE: 'コミュニティ作品', // ユーザー作品セクションのタイトル
     USE_MOCK_AS_USER_DATA: false // デバッグ用: モックデータをユーザーデータとして表示
+  },
+  
+  // レスポンシブ設定
+  RESPONSIVE: {
+    MOBILE_BREAKPOINT: 768, // モバイル判定の画面幅（px）
+    TABLET_BREAKPOINT: 1024, // タブレット判定の画面幅（px）
+    DESKTOP_BREAKPOINT: 1280, // デスクトップ判定の画面幅（px）
   },
 } as const;
 
@@ -104,4 +111,18 @@ export const isDemoModeEnabled = (): boolean => {
  */
 export const getPublicGalleryConfig = () => {
   return APP_CONFIG.PUBLIC_GALLERY;
+};
+
+/**
+ * レスポンシブ設定を取得
+ */
+export const getResponsiveConfig = () => {
+  return APP_CONFIG.RESPONSIVE;
+};
+
+/**
+ * モバイルブレークポイントを取得
+ */
+export const getMobileBreakpoint = (): number => {
+  return APP_CONFIG.RESPONSIVE.MOBILE_BREAKPOINT;
 };

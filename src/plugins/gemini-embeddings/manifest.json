@@ -1,0 +1,46 @@
+{
+  "name": "gemini-embeddings",
+  "version": "1.0.0",
+  "description": "Gemini APIを使用したテキストエンベディング・類似度検索機能プラグイン",
+  "author": "Flapbase Platform",
+  "license": "Commercial",
+  "category": "AI/Embeddings",
+  "tags": ["gemini", "embeddings", "vector", "similarity", "search"],
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "typescript": "^5.0.0"
+  },
+  "features": [
+    {
+      "name": "Embedding Generation",
+      "description": "テキストをベクトルに変換",
+      "component": "EmbeddingGenerator"
+    },
+    {
+      "name": "Similarity Search",
+      "description": "類似度検索機能",
+      "component": "EmbeddingGenerator"
+    }
+  ],
+  "configuration": {
+    "required": [
+      "SUPABASE_URL"
+    ],
+    "optional": [
+      "GEMINI_API_KEY"
+    ]
+  },
+  "api": {
+    "endpoints": [
+      {
+        "name": "gemini-embeddings",
+        "path": "/functions/v1/gemini-embeddings",
+        "methods": ["POST"],
+        "description": "エンベディング生成・類似度検索のメインエンドポイント"
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 // Generate Image with Gemini
-// Created by Sugoude
+// Created by Flapbase
 // v0.0.1
 
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
